@@ -119,8 +119,7 @@ html.lenis body {
 
 .tilt-3d-card {
   transform-style: preserve-3d;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease-out, box-shadow 220ms ease-out;
-  will-change: transform;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease-out;
 }
 
 .tilt-3d-card:hover {
@@ -186,8 +185,7 @@ html.lenis body {
   position: relative;
   overflow: hidden;
   border-radius: 3px;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
-  will-change: transform;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease-out, border-color 180ms ease-out;
 }
 
 .cta-cobalt {
@@ -316,11 +314,11 @@ html.lenis body {
   opacity: 0.52;
   transform: scale(0.97) translateY(8px);
   transform-origin: center center;
+  will-change: transform;
   transition:
     opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 340ms ease-out,
-    box-shadow 340ms ease-out;
+    border-color 340ms ease-out;
 }
 
 .timeline-step.is-lit .schedule-card {
@@ -353,11 +351,13 @@ html.lenis body {
 .clock-ring-cw {
   transform-origin: 200px 200px;
   animation: clockSpinCW 48s linear infinite;
+  will-change: transform;
 }
 
 .clock-ring-ccw {
   transform-origin: 200px 200px;
   animation: clockSpinCCW 36s linear infinite;
+  will-change: transform;
 }
 
 #pentagon-mobile-stage .clock-ring-cw {
@@ -433,7 +433,6 @@ html.lenis body {
     transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 360ms ease-out,
     border-color 360ms ease-out,
-    box-shadow 360ms ease-out,
     background-color 360ms ease-out;
 }
 
@@ -666,7 +665,6 @@ html.lenis body {
   width: 16.65%;
   height: 37.34%;
   animation: snitchBodyCounterBob 0.36s ease-in-out infinite;
-  will-change: transform;
 }
 
 @keyframes snitchLeftWingBeat {
@@ -705,6 +703,17 @@ html.lenis body {
   }
 }
 
+@media (max-width: 768px) {
+  .navbar-editorial,
+  .navbar-editorial.is-scrolled,
+  .editorial-panel,
+  .editorial-panel-featured {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: rgba(3, 4, 7, 0.92);
+  }
+}
+
 @media (max-width: 767px) {
   .flying-broom-rider {
     width: 88px;
@@ -724,7 +733,6 @@ html.lenis body {
   position: absolute;
   width: var(--prop-w, 96px);
   pointer-events: none;
-  will-change: transform;
 }
 
 .prop-sprite {
@@ -769,7 +777,6 @@ html.lenis body {
 
 .prop-float {
   animation: propLevitate var(--prop-dur, 8s) ease-in-out var(--prop-delay, 0s) infinite;
-  will-change: transform;
 }
 
 @keyframes starPulse {

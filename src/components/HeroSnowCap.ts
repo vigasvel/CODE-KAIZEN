@@ -34,10 +34,17 @@ export class HeroSnowCap {
   private rafId = 0;
   private lastTime = 0;
   private resizeTimer = 0;
+  private isTabVisible = !document.hidden;
+  private isHeroVisible = true;
+  private heroObserver: IntersectionObserver | null = null;
 
   private readonly onResizeBound = () => {
     window.clearTimeout(this.resizeTimer);
     this.resizeTimer = window.setTimeout(() => this.rebuildSurface(), 140);
+  };
+  private readonly onVisibilityChangeBound = () => {
+    this.isTabVisible = !document.hidden;
+    this.syncLoopState();
   };
 
   constructor(h1: HTMLElement, canvas: HTMLCanvasElement) {
@@ -55,10 +62,24 @@ export class HeroSnowCap {
       document.fonts.ready.then(() => this.rebuildSurface());
     }
     window.addEventListener('resize', this.onResizeBound, { passive: true });
+    document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
+
+    const heroEl = document.getElementById('hero') ?? this.h1;
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.heroObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          this.isHeroVisible = entry.isIntersecting;
+          this.syncLoopState();
+        },
+        { threshold: 0 }
+      );
+      this.heroObserver.observe(heroEl);
+    }
 
     if (!this.reducedMotion) {
-      this.lastTime = performance.now();
-      this.loop();
+      this.syncLoopState();
     } else {
       this.drawFrame(0);
     }
@@ -124,7 +145,8 @@ export class HeroSnowCap {
 
     this.width = Math.ceil(rect.width + padX * 2);
     this.height = Math.ceil(rect.height + padTop + padBottom);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 0;
+    this.dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
 
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
@@ -209,8 +231,8 @@ export class HeroSnowCap {
 
     this.ledges = ledges;
 
-    // Seed gentle local snowflakes above/around the headline
-    const flakeCount = this.width < 460 ? 28 : 54;
+    // Seed gentle local snowflakes above/around the headline (reduced density on mobile & desktop)
+    const flakeCount = this.width < 460 ? 12 : 40;
     this.flakes = [];
     for (let i = 0; i < flakeCount; i++) {
       this.flakes.push(this.createFlake(Math.random() * this.height));
@@ -295,7 +317,23 @@ export class HeroSnowCap {
     ctx.restore();
   }
 
+  private syncLoopState(): void {
+    if (this.reducedMotion) return;
+    const shouldRun = this.isTabVisible && this.isHeroVisible;
+    if (shouldRun && this.rafId === 0) {
+      this.lastTime = performance.now();
+      this.loop();
+    } else if (!shouldRun && this.rafId !== 0) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  }
+
   private loop = (): void => {
+    if (!this.isTabVisible || !this.isHeroVisible) {
+      this.rafId = 0;
+      return;
+    }
     this.rafId = requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
@@ -305,7 +343,10 @@ export class HeroSnowCap {
 
   public dispose(): void {
     cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
     window.clearTimeout(this.resizeTimer);
     window.removeEventListener('resize', this.onResizeBound);
+    document.removeEventListener('visibilitychange', this.onVisibilityChangeBound);
+    this.heroObserver?.disconnect();
   }
 }

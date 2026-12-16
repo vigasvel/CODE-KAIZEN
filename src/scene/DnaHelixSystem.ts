@@ -49,9 +49,9 @@ const strandFragmentShader = /* glsl */ `
 export class DnaHelixSystem {
   public readonly group = new THREE.Group();
 
-  private readonly strandSampleCount = 190;
+  private readonly strandSampleCount: number;
   private readonly sparkleCount: number;
-  private readonly rungCount = 28;
+  private readonly rungCount: number;
 
   private readonly strandPositions: Float32Array;
   private readonly strandAlphas: Float32Array;
@@ -79,8 +79,10 @@ export class DnaHelixSystem {
   private readonly tmpBinormal = new THREE.Vector3();
   private readonly upAxis = new THREE.Vector3(0, 1, 0);
 
-  constructor(isMobile: boolean) {
-    this.sparkleCount = isMobile ? 160 : 340;
+  constructor(isLowTier: boolean) {
+    this.strandSampleCount = isLowTier ? 96 : 190;
+    this.rungCount = isLowTier ? 14 : 28;
+    this.sparkleCount = isLowTier ? 64 : 255;
 
     const totalStrandVerts = this.strandSampleCount * 2;
     this.strandPositions = new Float32Array(totalStrandVerts * 3);

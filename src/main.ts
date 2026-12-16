@@ -16,6 +16,7 @@ import { HeroSnowCap } from './components/HeroSnowCap.ts';
 import { initUiInteractions } from './components/interactions.ts';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 function mountLayout(): void {
   const app = document.getElementById('app');
@@ -50,13 +51,23 @@ function setupQuidditchFlight(): void {
   let prevRy = -1;
   let prevSx = -1;
   let prevSy = -1;
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  let isMobile = vw < 768;
+  window.addEventListener(
+    'resize',
+    () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      isMobile = vw < 768;
+    },
+    { passive: true }
+  );
   const startMs = performance.now();
 
   gsap.ticker.add(() => {
+    if (document.hidden) return;
     const t = (performance.now() - startMs) * 0.001;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isMobile = vw < 768;
 
     // 1. Harry Broom-Rider: smooth wide glide with natural banking tilt & air-stream wave
     // Source image faces right, so scaleX(1) when moving right, scaleX(-1) when sweeping left
@@ -244,7 +255,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
     const steps = Array.from(scheduleEl.querySelectorAll<HTMLElement>('.timeline-step'));
 
     if (reducedMotion) {
-      threadBeam.style.height = '100%';
+      threadBeam.style.transform = 'scaleY(1)';
       steps.forEach((s) => s.classList.add('is-lit'));
     } else {
       ScrollTrigger.create({
@@ -253,7 +264,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
         end: 'bottom 68%',
         scrub: 0.28,
         onUpdate: (self) => {
-          threadBeam.style.height = `${(self.progress * 100).toFixed(1)}%`;
+          threadBeam.style.transform = `scaleY(${self.progress.toFixed(4)})`;
         },
       });
 
@@ -368,9 +379,11 @@ function bootstrap(): void {
     };
   }
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchOrMobile =
+    window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
 
   let lenis: Lenis | null = null;
-  if (!reducedMotion) {
+  if (!reducedMotion && !isTouchOrMobile) {
     lenis = new Lenis({
       lerp: 0.085,
       smoothWheel: true,

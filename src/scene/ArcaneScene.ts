@@ -24,8 +24,8 @@ export class ArcaneScene implements ArcaneSceneController {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
-  private readonly composer: EffectComposer;
-  private readonly bloomPass: UnrealBloomPass;
+  private readonly composer: EffectComposer | null;
+  private readonly bloomPass: UnrealBloomPass | null;
 
   private readonly castleBackdrop: CastleBackdrop;
   private readonly arcaneRings: ArcaneRings;
@@ -45,9 +45,18 @@ export class ArcaneScene implements ArcaneSceneController {
   private height = window.innerHeight;
   private lastHandledWidth = window.innerWidth;
   private lastHandledHeight = window.innerHeight;
-  private isMobile = window.innerWidth < 768;
-  private pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+  private isNarrowViewport = window.innerWidth < 768;
+  private isMobile = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 0;
   private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private isLowTier =
+    this.isMobile ||
+    (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+    this.reducedMotion;
+  private pixelRatio = this.isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
+
+  private isTabVisible = !document.hidden;
+  private isHeroVisible = true;
+  private heroObserver: IntersectionObserver | null = null;
 
   private heroScrollProgress = 0;
   private pageScrollProgress = 0;
@@ -64,6 +73,7 @@ export class ArcaneScene implements ArcaneSceneController {
 
   private readonly onResizeBound = () => this.handleResize();
   private readonly onMouseMoveBound = (e: MouseEvent) => this.handleMouseMove(e);
+  private readonly onVisibilityChangeBound = () => this.handleVisibilityChange();
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -71,6 +81,7 @@ export class ArcaneScene implements ArcaneSceneController {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       alpha: false,
+      stencil: false,
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(this.pixelRatio);
@@ -82,7 +93,7 @@ export class ArcaneScene implements ArcaneSceneController {
     this.scene.background = new THREE.Color(0x030407);
 
     this.camera = new THREE.PerspectiveCamera(45, this.width / Math.max(1, this.height), 0.1, 100);
-    this.camera.position.set(0, 0, this.isMobile ? 9.2 : 7.5);
+    this.camera.position.set(0, 0, this.isNarrowViewport ? 9.2 : 7.5);
 
     // High-contrast chiaroscuro lighting: low ambient keeps shadow side deep dark ebony,
     // while strong upper icy-white & cobalt rim/key lights sculpt the ridges & leading contour
@@ -101,58 +112,88 @@ export class ArcaneScene implements ArcaneSceneController {
     keyLight.position.set(2.2, 5.2, 4.8);
     this.scene.add(keyLight);
 
-    // Post-processing: tuned threshold (0.82) & strength (0.74) so spell tip & crisp sparks bloom vividly
-    this.composer = new EffectComposer(this.renderer);
-    const renderPass = new RenderPass(this.scene, this.camera);
-    this.composer.addPass(renderPass);
+    // Post-processing: bypassed on mobile for direct WebGL rendering; half-resolution bloom on desktop
+    if (!this.isMobile) {
+      this.composer = new EffectComposer(this.renderer);
+      const renderPass = new RenderPass(this.scene, this.camera);
+      this.composer.addPass(renderPass);
 
-    this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(this.width, this.height),
-      this.isMobile ? 0.5 : 0.74,
-      0.44,
-      0.82
-    );
-    this.composer.addPass(this.bloomPass);
+      const halfW = Math.max(1, Math.floor(this.width * 0.5));
+      const halfH = Math.max(1, Math.floor(this.height * 0.5));
+      this.bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(halfW, halfH),
+        0.74,
+        0.44,
+        0.82
+      );
+      this.composer.addPass(this.bloomPass);
 
-    const outputPass = new OutputPass();
-    this.composer.addPass(outputPass);
+      const outputPass = new OutputPass();
+      this.composer.addPass(outputPass);
+    } else {
+      this.composer = null;
+      this.bloomPass = null;
+    }
 
     // 3D Layers
-    this.castleBackdrop = new CastleBackdrop();
+    this.castleBackdrop = new CastleBackdrop(this.isLowTier);
+    this.castleBackdrop.resize(this.width, this.height, this.pixelRatio);
     this.scene.add(this.castleBackdrop.group);
 
-    this.arcaneRings = new ArcaneRings();
+    this.arcaneRings = new ArcaneRings(this.isLowTier);
     this.scene.add(this.arcaneRings.group);
 
-    this.embersSystem = new EmbersSystem(this.isMobile);
+    this.embersSystem = new EmbersSystem(this.isLowTier);
+    this.embersSystem.setPixelRatio(this.pixelRatio);
     this.scene.add(this.embersSystem.points);
 
-    this.snowSystem = new SnowSystem(this.isMobile);
+    this.snowSystem = new SnowSystem(this.isLowTier);
+    this.snowSystem.setPixelRatio(this.pixelRatio);
     this.scene.add(this.snowSystem.points);
 
-    this.cursorTrail = new CursorTrail();
+    this.cursorTrail = new CursorTrail(this.isLowTier);
+    this.cursorTrail.setPixelRatio(this.pixelRatio);
     this.scene.add(this.cursorTrail.points);
 
-    this.wand = new WandMesh();
+    this.wand = new WandMesh(this.isLowTier);
     this.scene.add(this.wand.group);
 
-    this.dnaHelix = new DnaHelixSystem(this.isMobile);
+    this.dnaHelix = new DnaHelixSystem(this.isLowTier);
+    this.dnaHelix.setPixelRatio(this.pixelRatio);
     this.scene.add(this.dnaHelix.group);
 
-    this.blastSystem = new BlastSystem(this.isMobile);
+    this.blastSystem = new BlastSystem(this.isLowTier);
+    this.blastSystem.setPixelRatio(this.pixelRatio);
     this.scene.add(this.blastSystem.group);
 
     this.updateHeroWandAnchor();
     this.flightCurve = this.buildFlightCurve();
 
     window.addEventListener('resize', this.onResizeBound, { passive: true });
-    window.addEventListener('mousemove', this.onMouseMoveBound, { passive: true });
+    if (!this.isMobile) {
+      window.addEventListener('mousemove', this.onMouseMoveBound, { passive: true });
+    }
+    document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
 
-    this.start();
+    const heroEl = document.getElementById('hero');
+    if (heroEl && typeof IntersectionObserver !== 'undefined') {
+      this.heroObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          this.isHeroVisible = entry.isIntersecting;
+          this.syncRenderLoopState();
+        },
+        { threshold: 0 }
+      );
+      this.heroObserver.observe(heroEl);
+    }
+
+    this.syncRenderLoopState();
   }
 
   private buildFlightCurve(): THREE.CatmullRomCurve3 {
-    const spreadX = this.isMobile ? 1.35 : 2.55;
+    const spreadX = this.isNarrowViewport ? 1.35 : 2.55;
     return new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.0, this.wandHeroAnchorY, 0.2),
       new THREE.Vector3(-spreadX * 0.85, -0.32, 1.35),
@@ -175,7 +216,7 @@ export class ArcaneScene implements ArcaneSceneController {
         return;
       }
     }
-    this.wandHeroAnchorY = this.isMobile ? -0.92 : -0.82;
+    this.wandHeroAnchorY = this.isNarrowViewport ? -0.92 : -0.82;
   }
 
   public setScrollProgress(progress: number): void {
@@ -216,19 +257,24 @@ export class ArcaneScene implements ArcaneSceneController {
     this.lastHandledHeight = nextHeight;
     this.width = nextWidth;
     this.height = nextHeight;
-    this.isMobile = this.width < 768;
-    this.pixelRatio = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.5 : 2);
+    this.isNarrowViewport = this.width < 768;
+    this.isMobile = this.width < 768 || (navigator.maxTouchPoints ?? 0) > 0;
+    this.pixelRatio = this.isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
 
     this.camera.aspect = this.width / Math.max(1, this.height);
-    this.camera.position.z = this.isMobile ? 9.2 : 7.5;
+    this.camera.position.z = this.isNarrowViewport ? 9.2 : 7.5;
     this.camera.updateProjectionMatrix();
 
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(this.width, this.height, false);
-    this.composer.setPixelRatio(this.pixelRatio);
-    this.composer.setSize(this.width, this.height);
-    this.bloomPass.strength = this.isMobile ? 0.5 : 0.74;
-    this.bloomPass.setSize(this.width, this.height);
+    if (this.composer && this.bloomPass) {
+      this.composer.setPixelRatio(this.pixelRatio);
+      this.composer.setSize(this.width, this.height);
+      this.bloomPass.setSize(
+        Math.max(1, Math.floor(this.width * 0.5)),
+        Math.max(1, Math.floor(this.height * 0.5))
+      );
+    }
 
     this.castleBackdrop.resize(this.width, this.height, this.pixelRatio);
     this.embersSystem.setPixelRatio(this.pixelRatio);
@@ -248,7 +294,7 @@ export class ArcaneScene implements ArcaneSceneController {
     const p = this.heroScrollProgress;
     let wandOpacity = 1.0;
     let flightT = 0.0;
-    const baseScale = this.isMobile ? 0.84 : 1.06;
+    const baseScale = this.isNarrowViewport ? 0.84 : 1.06;
 
     if (p <= 0.02) {
       const bob = this.reducedMotion ? 0 : Math.sin(this.elapsed * 1.6) * 0.08;
@@ -290,7 +336,27 @@ export class ArcaneScene implements ArcaneSceneController {
     return { flightT };
   }
 
+  private handleVisibilityChange(): void {
+    this.isTabVisible = !document.hidden;
+    this.syncRenderLoopState();
+  }
+
+  private syncRenderLoopState(): void {
+    const shouldRun = this.isTabVisible && this.isHeroVisible;
+    if (shouldRun && this.rafId === 0) {
+      this.lastFrameTimeMs = performance.now();
+      this.renderFrame();
+    } else if (!shouldRun && this.rafId !== 0) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  }
+
   private renderFrame = (): void => {
+    if (!this.isTabVisible || !this.isHeroVisible) {
+      this.rafId = 0;
+      return;
+    }
     this.rafId = requestAnimationFrame(this.renderFrame);
 
     const now = performance.now();
@@ -345,18 +411,20 @@ export class ArcaneScene implements ArcaneSceneController {
       this.reducedMotion
     );
 
-    this.composer.render();
+    if (!this.isMobile && this.composer) {
+      this.composer.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   };
-
-  private start(): void {
-    this.lastFrameTimeMs = performance.now();
-    this.renderFrame();
-  }
 
   public dispose(): void {
     cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
     window.removeEventListener('resize', this.onResizeBound);
     window.removeEventListener('mousemove', this.onMouseMoveBound);
+    document.removeEventListener('visibilitychange', this.onVisibilityChangeBound);
+    this.heroObserver?.disconnect();
 
     this.castleBackdrop.dispose();
     this.arcaneRings.dispose();
@@ -366,7 +434,7 @@ export class ArcaneScene implements ArcaneSceneController {
     this.wand.dispose();
     this.dnaHelix.dispose();
     this.blastSystem.dispose();
-    this.composer.dispose();
+    this.composer?.dispose();
     this.renderer.dispose();
   }
 }

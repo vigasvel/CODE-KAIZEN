@@ -71,8 +71,8 @@ export class SnowSystem {
   public readonly points: THREE.Points;
   private readonly material: THREE.ShaderMaterial;
 
-  constructor(isMobile: boolean) {
-    const count = isMobile ? 140 : 340;
+  constructor(isLowTier: boolean) {
+    const count = isLowTier ? 56 : 255;
     const positions = new Float32Array(count * 3);
     const scales = new Float32Array(count);
     const phases = new Float32Array(count);

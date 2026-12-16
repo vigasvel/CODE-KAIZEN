@@ -77,8 +77,8 @@ export class EmbersSystem {
   public readonly points: THREE.Points;
   private readonly material: THREE.ShaderMaterial;
 
-  constructor(isMobile: boolean) {
-    const count = isMobile ? 220 : 560;
+  constructor(isLowTier: boolean) {
+    const count = isLowTier ? 88 : 420;
     const positions = new Float32Array(count * 3);
     const scales = new Float32Array(count);
     const phases = new Float32Array(count);

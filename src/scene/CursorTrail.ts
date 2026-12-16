@@ -42,7 +42,7 @@ const fragmentShader = /* glsl */ `
 
 export class CursorTrail {
   public readonly points: THREE.Points;
-  private readonly maxParticles = 240;
+  private readonly maxParticles: number;
   private readonly positions: Float32Array;
   private readonly velocities: Float32Array;
   private readonly lives: Float32Array;
@@ -61,8 +61,9 @@ export class CursorTrail {
   private readonly tmpVec = new THREE.Vector3();
   private readonly tmpDir = new THREE.Vector3();
 
-  constructor() {
+  constructor(isLowTier = false) {
     this.isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    this.maxParticles = isLowTier ? 96 : 180;
 
     this.positions = new Float32Array(this.maxParticles * 3);
     this.velocities = new Float32Array(this.maxParticles * 3);

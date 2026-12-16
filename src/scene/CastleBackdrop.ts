@@ -236,16 +236,18 @@ interface WindowAnchor {
   warmth: number;
 }
 
-function buildCastleTextureAndWindows(): {
+function buildCastleTextureAndWindows(isLowTier: boolean): {
   texture: THREE.CanvasTexture;
   windows: WindowAnchor[];
 } {
+  const scale = isLowTier ? 0.5 : 1;
   const W = 2560;
   const H = 1280;
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = Math.round(W * scale);
+  canvas.height = Math.round(H * scale);
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(scale, scale);
   ctx.clearRect(0, 0, W, H);
 
   const windows: WindowAnchor[] = [];
@@ -437,7 +439,7 @@ function buildCastleTextureAndWindows(): {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = isLowTier ? 1 : 4;
   return { texture, windows };
 }
 
@@ -460,7 +462,7 @@ export class CastleBackdrop {
   private readonly castlePlaneW = 46;
   private readonly castlePlaneH = 23;
 
-  constructor() {
+  constructor(isLowTier = false) {
     // 1. Storm Sky & Moonlight Layer (z = -26)
     const skyGeo = new THREE.PlaneGeometry(76, 44);
     this.skyMat = new THREE.ShaderMaterial({
@@ -480,7 +482,7 @@ export class CastleBackdrop {
     this.group.add(this.skyMesh);
 
     // 2. Gothic Wizarding Castle Silhouette Layer (z = -17)
-    const { texture, windows } = buildCastleTextureAndWindows();
+    const { texture, windows } = buildCastleTextureAndWindows(isLowTier);
     this.castleTex = texture;
 
     const castleGeo = new THREE.PlaneGeometry(this.castlePlaneW, this.castlePlaneH);

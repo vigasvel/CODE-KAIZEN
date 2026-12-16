@@ -187,7 +187,7 @@ export function renderCoordinatorsFooterSection(): string {
       role="dialog"
       aria-modal="true"
       aria-labelledby="register-modal-title"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 md:bg-black/80 md:backdrop-blur-sm"
     >
       <div class="editorial-panel w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 relative">
         <button

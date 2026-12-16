@@ -12,7 +12,10 @@ export class ArcaneRings {
   private readonly rings: RingEntry[] = [];
   private readonly disposables: Array<{ dispose: () => void }> = [];
 
-  constructor() {
+  constructor(isLowTier = false) {
+    const radialSegments = isLowTier ? 6 : 8;
+    const tubularSegments = isLowTier ? 80 : 160;
+    const dotFactor = isLowTier ? 0.5 : 1;
     const configs = [
       {
         radius: 5.0,
@@ -46,7 +49,7 @@ export class ArcaneRings {
       const ringGroup = new THREE.Group();
       ringGroup.rotation.set(cfg.tiltX, cfg.tiltY, cfg.tiltZ);
 
-      const torusGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 8, 160);
+      const torusGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, radialSegments, tubularSegments);
       const torusMat = new THREE.MeshBasicMaterial({
         color: cfg.color,
         transparent: true,
@@ -58,9 +61,10 @@ export class ArcaneRings {
       ringGroup.add(torus);
       this.disposables.push(torusGeo, torusMat);
 
-      const positions = new Float32Array(cfg.dotCount * 3);
-      for (let i = 0; i < cfg.dotCount; i++) {
-        const angle = (i / cfg.dotCount) * Math.PI * 2;
+      const dotsCount = Math.max(24, Math.round(cfg.dotCount * dotFactor));
+      const positions = new Float32Array(dotsCount * 3);
+      for (let i = 0; i < dotsCount; i++) {
+        const angle = (i / dotsCount) * Math.PI * 2;
         const r = cfg.radius + (i % 4 === 0 ? 0.09 : 0.0);
         positions[i * 3] = Math.cos(angle) * r;
         positions[i * 3 + 1] = Math.sin(angle) * r;

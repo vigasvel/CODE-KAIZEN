@@ -318,7 +318,7 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
 
     if (!reducedMotion) {
       window.setInterval(() => {
-        if (!isPaused) {
+        if (!isPaused && !document.hidden) {
           selectCriterion((activeIdx + 1) % CRITERIA_ITEMS.length, false);
         }
       }, 3600);

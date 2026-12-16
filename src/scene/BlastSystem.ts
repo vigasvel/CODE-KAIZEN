@@ -104,8 +104,8 @@ export class BlastSystem {
   private readonly glitterMaterial: THREE.ShaderMaterial;
   private lastTriggerScroll = 0;
 
-  constructor(isMobile: boolean) {
-    this.count = isMobile ? 320 : 720;
+  constructor(isLowTier: boolean) {
+    this.count = isLowTier ? 128 : 540;
 
     const planeGeo = new THREE.PlaneGeometry(12.5, 12.5);
     this.shockwaveMat = new THREE.ShaderMaterial({

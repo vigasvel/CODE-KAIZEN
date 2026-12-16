@@ -1,41 +1,48 @@
 import * as THREE from 'three';
 
-function createWoodPbrTextures(): {
+function createWoodPbrTextures(isLowTier: boolean): {
   albedoMap: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
   roughnessMap: THREE.CanvasTexture;
 } {
-  const width = 512;
-  const height = 1024;
+  const scale = isLowTier ? 0.5 : 1;
+  const logicalWidth = 512;
+  const logicalHeight = 1024;
+  const width = Math.round(logicalWidth * scale);
+  const height = Math.round(logicalHeight * scale);
 
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = width;
   albedoCanvas.height = height;
   const aCtx = albedoCanvas.getContext('2d')!;
+  aCtx.scale(scale, scale);
 
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = width;
   bumpCanvas.height = height;
   const bCtx = bumpCanvas.getContext('2d')!;
+  bCtx.scale(scale, scale);
 
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = width;
   roughCanvas.height = height;
   const rCtx = roughCanvas.getContext('2d')!;
+  rCtx.scale(scale, scale);
 
   // Deep aged dark-ebony wood base so unlit shadow side stays rich & moody
   aCtx.fillStyle = '#4a2c1a';
-  aCtx.fillRect(0, 0, width, height);
+  aCtx.fillRect(0, 0, logicalWidth, logicalHeight);
 
   bCtx.fillStyle = '#808080';
-  bCtx.fillRect(0, 0, width, height);
+  bCtx.fillRect(0, 0, logicalWidth, logicalHeight);
 
   // High-contrast roughness: matte valleys, satin-polished ridges
   rCtx.fillStyle = '#9c9c9c';
-  rCtx.fillRect(0, 0, width, height);
+  rCtx.fillRect(0, 0, logicalWidth, logicalHeight);
 
+  const xStep = isLowTier ? 3 : 2;
   // Longitudinal organic wood fibers with high-contrast walnut streaks
-  for (let x = 0; x < width; x += 2) {
+  for (let x = 0; x < logicalWidth; x += xStep) {
     const waveOffset = Math.sin(x * 0.11) * 16 + Math.cos(x * 0.25) * 6;
     const tone = (Math.sin(x * 0.19 + waveOffset * 0.05) + 1) * 0.5;
     const r = Math.round(52 + tone * 95);
@@ -43,9 +50,9 @@ function createWoodPbrTextures(): {
     const b = Math.round(16 + tone * 30);
 
     aCtx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.9)`;
-    aCtx.lineWidth = 1.9;
+    aCtx.lineWidth = isLowTier ? 2.4 : 1.9;
     aCtx.beginPath();
-    for (let y = 0; y <= height; y += 14) {
+    for (let y = 0; y <= logicalHeight; y += 14) {
       const dx = Math.sin(y * 0.02 + x * 0.06) * 4.0;
       if (y === 0) aCtx.moveTo(x + dx, y);
       else aCtx.lineTo(x + dx, y);
@@ -54,9 +61,9 @@ function createWoodPbrTextures(): {
 
     const bumpVal = Math.round(56 + tone * 144);
     bCtx.strokeStyle = `rgb(${bumpVal}, ${bumpVal}, ${bumpVal})`;
-    bCtx.lineWidth = 1.6;
+    bCtx.lineWidth = isLowTier ? 2.0 : 1.6;
     bCtx.beginPath();
-    for (let y = 0; y <= height; y += 20) {
+    for (let y = 0; y <= logicalHeight; y += 20) {
       const dx = Math.sin(y * 0.02 + x * 0.06) * 4.0;
       if (y === 0) bCtx.moveTo(x + dx, y);
       else bCtx.lineTo(x + dx, y);
@@ -65,42 +72,44 @@ function createWoodPbrTextures(): {
 
     const roughVal = Math.round(72 + (1 - tone) * 148);
     rCtx.strokeStyle = `rgb(${roughVal}, ${roughVal}, ${roughVal})`;
-    rCtx.lineWidth = 1.8;
+    rCtx.lineWidth = isLowTier ? 2.2 : 1.8;
     rCtx.beginPath();
     rCtx.moveTo(x, 0);
-    rCtx.lineTo(x, height);
+    rCtx.lineTo(x, logicalHeight);
     rCtx.stroke();
   }
 
   // Darken carved groove troughs & highlight raised grip rings along handle UV (lower 38% of texture)
-  for (let y = 0; y < height; y += 2) {
-    const t = 1 - y / height;
+  const yStep = isLowTier ? 4 : 2;
+  for (let y = 0; y < logicalHeight; y += yStep) {
+    const t = 1 - y / logicalHeight;
     if (t < 0.39 && t > 0.055) {
       const ht = (t - 0.055) / 0.285;
       const ridge = Math.sin(ht * Math.PI * 8);
       if (ridge < -0.15) {
         const shade = Math.min(0.62, (-ridge - 0.15) * 0.72);
         aCtx.fillStyle = `rgba(3, 2, 2, ${shade.toFixed(2)})`;
-        aCtx.fillRect(0, y, width, 2);
+        aCtx.fillRect(0, y, logicalWidth, yStep);
       } else if (ridge > 0.35) {
         rCtx.fillStyle = 'rgba(55, 55, 55, 0.45)';
-        rCtx.fillRect(0, y, width, 2);
+        rCtx.fillRect(0, y, logicalWidth, yStep);
       }
     }
   }
 
   // Selective satin wear/polish along the carved handle grip region (lower 34% of Y)
-  const gripGrad = rCtx.createLinearGradient(0, 0, 0, height);
+  const gripGrad = rCtx.createLinearGradient(0, 0, 0, logicalHeight);
   gripGrad.addColorStop(0.0, 'rgba(90, 90, 90, 0.35)');
   gripGrad.addColorStop(0.34, 'rgba(90, 90, 90, 0.35)');
   gripGrad.addColorStop(0.45, 'rgba(0, 0, 0, 0)');
   rCtx.fillStyle = gripGrad;
-  rCtx.fillRect(0, 0, width, height);
+  rCtx.fillRect(0, 0, logicalWidth, logicalHeight);
 
   // Fine dark ebony pores
-  for (let k = 0; k < 560; k++) {
-    const kx = Math.random() * width;
-    const ky = Math.random() * height;
+  const poreCount = isLowTier ? 280 : 560;
+  for (let k = 0; k < poreCount; k++) {
+    const kx = Math.random() * logicalWidth;
+    const ky = Math.random() * logicalHeight;
     const len = 10 + Math.random() * 38;
     aCtx.strokeStyle = 'rgba(20, 10, 6, 0.3)';
     aCtx.lineWidth = 0.9;
@@ -172,8 +181,8 @@ export class WandMesh {
   private readonly orbitMaterial: THREE.PointsMaterial;
   private readonly disposables: Array<{ dispose: () => void }> = [];
 
-  constructor() {
-    const { albedoMap, bumpMap, roughnessMap } = createWoodPbrTextures();
+  constructor(isLowTier = false) {
+    const { albedoMap, bumpMap, roughnessMap } = createWoodPbrTextures(isLowTier);
     this.disposables.push(albedoMap, bumpMap, roughnessMap);
 
     this.woodMaterial = new THREE.MeshStandardMaterial({
@@ -204,7 +213,9 @@ export class WandMesh {
     const woodPoints: THREE.Vector2[] = [];
     const totalLength = 3.4;
     const yStart = -1.65;
-    const steps = 110;
+    const steps = isLowTier ? 60 : 110;
+    const woodSegments = isLowTier ? 22 : 44;
+    const inlaySegments = isLowTier ? 18 : 36;
 
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
@@ -237,7 +248,7 @@ export class WandMesh {
       woodPoints.push(new THREE.Vector2(Math.max(0.001, r), y));
     }
 
-    const woodGeo = new THREE.LatheGeometry(woodPoints, 44);
+    const woodGeo = new THREE.LatheGeometry(woodPoints, woodSegments);
     woodGeo.computeVertexNormals();
     const woodMesh = new THREE.Mesh(woodGeo, this.woodMaterial);
     this.modelGroup.add(woodMesh);
@@ -259,7 +270,7 @@ export class WandMesh {
         new THREE.Vector2(inlay.radius, y + inlay.height * 0.25),
         new THREE.Vector2(inlay.radius - 0.008, y + inlay.height * 0.5),
       ];
-      const inlayGeo = new THREE.LatheGeometry(ringProfile, 36);
+      const inlayGeo = new THREE.LatheGeometry(ringProfile, inlaySegments);
       const inlayMesh = new THREE.Mesh(inlayGeo, this.inlayMaterial);
       this.modelGroup.add(inlayMesh);
       this.disposables.push(inlayGeo);

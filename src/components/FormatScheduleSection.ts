@@ -70,7 +70,11 @@ export function renderFormatScheduleSection(): string {
             <div class="relative">
               <!-- Central Lumos Conduit Track & Beam -->
               <div class="absolute left-4 md:left-1/2 top-2 bottom-2 w-px -translate-x-1/2 bg-white/10" aria-hidden="true">
-                <div id="lumos-thread-beam" class="w-full h-0 bg-gradient-to-b from-primary via-spell-core to-lumos-ice"></div>
+                <div
+                  id="lumos-thread-beam"
+                  class="w-full h-full origin-top bg-gradient-to-b from-primary via-spell-core to-lumos-ice"
+                  style="transform: scaleY(0); will-change: transform;"
+                ></div>
               </div>
 
               <div class="flex flex-col gap-7 md:gap-9">
