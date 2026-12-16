@@ -1,0 +1,52 @@
+import { ICONS } from './icons.ts';
+
+export function renderNavbar(): string {
+  return `
+    <header class="fixed top-3 md:top-4 inset-x-0 z-50 px-4">
+      <div id="main-navbar" class="navbar-editorial max-w-6xl mx-auto px-4 md:px-6 h-13 flex items-center justify-between gap-3">
+        <a href="#hero" class="shrink-0 font-headline text-base md:text-lg font-bold text-on-surface tracking-[0.16em] hover:text-lumos-ice transition-colors">
+          CODE KAIZEN
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+          <a href="#format" data-nav-target="format" class="nav-link font-body text-sm font-medium text-on-surface-muted hover:text-on-surface">Format</a>
+          <a href="#schedule" data-nav-target="schedule" class="nav-link font-body text-sm font-medium text-on-surface-muted hover:text-on-surface">Schedule</a>
+          <a href="#criteria" data-nav-target="criteria" class="nav-link font-body text-sm font-medium text-on-surface-muted hover:text-on-surface">Criteria</a>
+          <a href="#faq" data-nav-target="faq" class="nav-link font-body text-sm font-medium text-on-surface-muted hover:text-on-surface">FAQ</a>
+          <a href="#contact" data-nav-target="contact" class="nav-link font-body text-sm font-medium text-on-surface-muted hover:text-on-surface">Contact</a>
+        </nav>
+
+        <div class="shrink-0 flex items-center gap-2.5">
+          <a
+            href="#register"
+            class="cta-magnetic cta-cobalt inline-flex items-center justify-center h-8 px-4 md:px-5 text-on-primary font-body text-xs md:text-sm font-semibold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <span>Register Now</span>
+          </a>
+
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-surface-container/90 text-on-surface border border-white/10 hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core transition-colors"
+          >
+            <span id="mobile-menu-icon-open">${ICONS.menu('w-4 h-4')}</span>
+            <span id="mobile-menu-icon-close" class="hidden">${ICONS.close('w-4 h-4')}</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav-drawer" hidden class="md:hidden editorial-panel max-w-6xl mx-auto mt-1.5 px-5 py-3">
+        <nav aria-label="Mobile navigation" class="flex flex-col">
+          <a href="#format" class="mobile-nav-link font-body text-sm font-medium text-on-surface-container hover:text-on-surface py-2.5 border-b border-white/8">Format</a>
+          <a href="#schedule" class="mobile-nav-link font-body text-sm font-medium text-on-surface-container hover:text-on-surface py-2.5 border-b border-white/8">Schedule</a>
+          <a href="#criteria" class="mobile-nav-link font-body text-sm font-medium text-on-surface-container hover:text-on-surface py-2.5 border-b border-white/8">Criteria</a>
+          <a href="#faq" class="mobile-nav-link font-body text-sm font-medium text-on-surface-container hover:text-on-surface py-2.5 border-b border-white/8">FAQ</a>
+          <a href="#contact" class="mobile-nav-link font-body text-sm font-medium text-on-surface-container hover:text-on-surface py-2.5">Contact</a>
+        </nav>
+      </div>
+    </header>
+  `;
+}

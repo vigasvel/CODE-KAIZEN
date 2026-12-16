@@ -1,0 +1,47 @@
+/* ==========================================================================
+   CODE KAIZEN — CINEMA EDITORIAL TOKENS & TYPOGRAPHY
+   ========================================================================== */
+
+/* Runiga Display Font Hook:
+   Place Runiga.woff2 inside public/fonts/Runiga.woff2 and uncomment the url()
+   entry below to activate the local webfont. High-craft Cinzel & Syne
+   fallbacks are always loaded from Google Fonts. */
+@font-face {
+  font-family: 'Runiga';
+  src: local('Runiga') /* , url('./fonts/Runiga.woff2') format('woff2') */;
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-primary: #1558C9;
+  --color-on-primary: #FFFFFF;
+  --color-spell-core: #60A5FA;
+  --color-spell-cyan: #38BDF8;
+  --color-lumos-ice: #E0F2FE;
+  --color-surface: #030407;
+  --color-on-surface: #FFFFFF;
+  --color-surface-container: #05080F;
+  --color-on-surface-container: #CBD5E1;
+  --color-on-surface-muted: #94A3B8;
+  --color-silver-light: #E2E8F0;
+  --color-outline-cobalt: #1558C9;
+
+  --font-display: 'Runiga', 'Cinzel Decorative', 'Cinzel', 'Syne', serif;
+  --font-headline: 'Runiga', 'Cinzel Decorative', 'Cinzel', 'Syne', serif;
+  --font-title: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --bg-midnight: #030407;
+  --cobalt-primary: #1558C9;
+  --spell-blue: #60A5FA;
+  --spell-ice: #E0F2FE;
+  --obsidian-surface: rgba(5, 8, 15, 0.78);
+  --hairline-border: rgba(255, 255, 255, 0.08);
+  --hairline-border-hover: rgba(255, 255, 255, 0.18);
+  --specular-top: rgba(255, 255, 255, 0.06);
+}

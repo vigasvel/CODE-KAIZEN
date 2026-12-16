@@ -1,0 +1,404 @@
+import './styles/main.css';
+
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+
+import { ArcaneScene, type ArcaneSceneController } from './scene/ArcaneScene.ts';
+import { renderNavbar } from './components/Navbar.ts';
+import { renderHeroSection } from './components/HeroSection.ts';
+import { renderFormatScheduleSection } from './components/FormatScheduleSection.ts';
+import { renderCriteriaRewardsSection } from './components/CriteriaRewardsSection.ts';
+import { renderEssentialsFaqSection } from './components/EssentialsFaqSection.ts';
+import { renderCoordinatorsFooterSection } from './components/CoordinatorsFooterSection.ts';
+import { renderFlyingQuidditchLayer } from './components/PropArtifactsLayer.ts';
+import { HeroSnowCap } from './components/HeroSnowCap.ts';
+import { initUiInteractions } from './components/interactions.ts';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function mountLayout(): void {
+  const app = document.getElementById('app');
+  if (!app) return;
+
+  app.innerHTML = [
+    renderNavbar(),
+    renderFlyingQuidditchLayer(),
+    '<main class="overflow-x-clip">',
+    renderHeroSection(),
+    renderFormatScheduleSection(),
+    renderCriteriaRewardsSection(),
+    renderEssentialsFaqSection(),
+    renderCoordinatorsFooterSection(),
+    '</main>',
+  ].join('\n');
+}
+
+function setupQuidditchFlight(): void {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rider = document.getElementById('flying-broom-rider');
+  const snitch = document.getElementById('flying-snitch');
+  if (!rider || !snitch) return;
+
+  if (reducedMotion) {
+    rider.style.transform = 'translate3d(4vw, 62vh, 0) rotate(-6deg)';
+    snitch.style.transform = 'translate3d(84vw, 20vh, 0) rotate(-10deg)';
+    return;
+  }
+
+  let prevRx = -1;
+  let prevRy = -1;
+  let prevSx = -1;
+  let prevSy = -1;
+  const startMs = performance.now();
+
+  gsap.ticker.add(() => {
+    const t = (performance.now() - startMs) * 0.001;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isMobile = vw < 768;
+
+    // 1. Harry Broom-Rider: smooth wide glide with natural banking tilt & air-stream wave
+    // Source image faces right, so scaleX(1) when moving right, scaleX(-1) when sweeping left
+    const rPhase = t * 0.22;
+    const rx = vw * (0.5 + Math.sin(rPhase) * (isMobile ? 0.36 : 0.43)) - (isMobile ? 44 : 73);
+    const ry = vh * (0.56 + Math.sin(rPhase * 2.0 + 0.6) * 0.22 + Math.cos(rPhase * 0.7) * 0.06);
+
+    let bankAngle = -5;
+    let flipX = 1;
+    if (prevRx >= 0) {
+      const dx = rx - prevRx;
+      const dy = ry - prevRy;
+      flipX = dx >= 0 ? 1 : -1;
+      const climbTilt = Math.max(-14, Math.min(14, dy * 1.4));
+      bankAngle = (flipX === 1 ? climbTilt : -climbTilt) + Math.sin(t * 2.2) * 3.5;
+    }
+    prevRx = rx;
+    prevRy = ry;
+    rider.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scaleX(${flipX}) rotate(${bankAngle.toFixed(2)}deg)`;
+
+    // 2. Winged Golden Snitch: lively curved darting flight with smooth banking & depth scale
+    const sSurge = t * 0.48 + Math.sin(t * 1.25) * 0.55;
+    const halfSnitch = isMobile ? 37 : 60;
+    const sx =
+      vw * (0.5 + Math.cos(sSurge) * (isMobile ? 0.36 : 0.42) + Math.sin(t * 1.8) * 0.04) -
+      halfSnitch;
+    const sy =
+      vh * (0.34 + Math.sin(sSurge * 1.5 + 1.0) * 0.22 + Math.cos(t * 2.5) * 0.05);
+
+    let snitchBank = 0;
+    if (prevSx >= 0) {
+      const sdx = sx - prevSx;
+      const sdy = sy - prevSy;
+      snitchBank = Math.max(-18, Math.min(18, sdx * 1.1 + sdy * 0.6)) + Math.sin(t * 4.2) * 3.5;
+    }
+    prevSx = sx;
+    prevSy = sy;
+    const depthScale = 0.94 + Math.sin(t * 1.1) * 0.08;
+    snitch.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${snitchBank.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
+  });
+}
+
+function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | null): void {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroSection = document.getElementById('hero');
+  const heroTopZone = document.getElementById('hero-top-zone');
+  const scrollPrompt = document.getElementById('scroll-prompt');
+  const formatSection = document.getElementById('format');
+  const revealContent = document.getElementById('reveal-content');
+  const navbar = document.getElementById('main-navbar');
+
+  // Smooth anchor scrolling via Lenis
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const id = anchor.getAttribute('href');
+      if (!id || id === '#') return;
+      const target = document.querySelector<HTMLElement>(id);
+      if (!target) return;
+      e.preventDefault();
+      if (lenis && !reducedMotion) {
+        lenis.scrollTo(target, { offset: id === '#hero' ? 0 : -84 });
+      } else {
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+    });
+  });
+
+  // Full-document architectural parallax scroll for the Gothic castle backdrop
+  ScrollTrigger.create({
+    trigger: document.body,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (self) => {
+      scene.setPageScroll(self.progress);
+    },
+  });
+
+  // Navbar contrast shift on scroll
+  ScrollTrigger.create({
+    start: 'top -24',
+    onEnter: () => navbar?.classList.add('is-scrolled'),
+    onLeaveBack: () => navbar?.classList.remove('is-scrolled'),
+  });
+
+  // Scroll-Spy Active Link Indicator
+  const spyTargets = ['format', 'schedule', 'criteria', 'faq', 'contact'];
+  const navLinks = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-nav-target]').forEach((el) => {
+    const key = el.getAttribute('data-nav-target');
+    if (key) navLinks.set(key, el);
+  });
+
+  const setActiveNav = (activeId: string | null) => {
+    navLinks.forEach((link, key) => {
+      link.classList.toggle('is-active', key === activeId);
+    });
+  };
+
+  spyTargets.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 45%',
+      end: 'bottom 45%',
+      onEnter: () => setActiveNav(id),
+      onEnterBack: () => setActiveNav(id),
+      ...(id === 'schedule' ? { onLeaveBack: () => setActiveNav('format') } : {}),
+    });
+  });
+
+  if (heroSection) {
+    ScrollTrigger.create({
+      trigger: heroSection,
+      start: 'top top',
+      end: 'bottom 55%',
+      onEnterBack: () => setActiveNav(null),
+    });
+  }
+
+  const scrim = document.querySelector<HTMLElement>('.readability-scrim');
+
+  // Tight, zero-dead-space pinned Hero -> Format & Schedule transition (end: "+=118%")
+  if (heroSection && !reducedMotion) {
+    if (scrim) {
+      scrim.style.opacity = '0.22';
+    }
+    if (formatSection) {
+      formatSection.classList.add('has-pin-overlap');
+    }
+    if (revealContent) {
+      gsap.set(revealContent, { opacity: 0, y: 28, scale: 0.96 });
+      revealContent.style.pointerEvents = 'none';
+    }
+
+    ScrollTrigger.create({
+      trigger: heroSection,
+      start: 'top top',
+      end: '+=118%',
+      pin: true,
+      pinSpacing: true,
+      scrub: 0.38,
+      onUpdate: (self) => {
+        const p = self.progress;
+        scene.setScrollProgress(p);
+
+        if (scrim) {
+          const t = Math.max(0, Math.min(1, (p - 0.55) / 0.35));
+          scrim.style.opacity = String(0.22 + 0.78 * t);
+        }
+
+        if (scrollPrompt) {
+          scrollPrompt.style.opacity = String(Math.max(0, 1 - p * 7));
+        }
+
+        if (heroTopZone) {
+          const heroFade = Math.max(0, Math.min(1, (p - 0.02) / 0.34));
+          heroTopZone.style.opacity = String(1 - heroFade);
+          heroTopZone.style.transform = `translate3d(0, ${(-heroFade * 36).toFixed(1)}px, 0)`;
+          heroTopZone.style.pointerEvents = heroFade > 0.85 ? 'none' : 'auto';
+        }
+
+        if (revealContent) {
+          const unveil = Math.max(0, Math.min(1, (p - 0.76) / 0.22));
+          const eased = 1 - Math.pow(1 - unveil, 3);
+          revealContent.style.opacity = String(eased);
+          revealContent.style.transform = `translate3d(0, ${((1 - eased) * 28).toFixed(1)}px, 0) scale(${(0.96 + eased * 0.04).toFixed(4)})`;
+          revealContent.style.pointerEvents = eased > 0.1 ? 'auto' : 'none';
+        }
+      },
+    });
+  } else {
+    if (scrim) {
+      scrim.style.opacity = '1';
+    }
+    if (revealContent) {
+      gsap.set(revealContent, { opacity: 1, y: 0, scale: 1 });
+    }
+  }
+
+  // Lumos Conduit Vertical Spine + Scroll-Reactive Scale-Up & Return per Timeline Item
+  const scheduleEl = document.getElementById('schedule');
+  const threadBeam = document.getElementById('lumos-thread-beam');
+  if (scheduleEl && threadBeam) {
+    const steps = Array.from(scheduleEl.querySelectorAll<HTMLElement>('.timeline-step'));
+
+    if (reducedMotion) {
+      threadBeam.style.height = '100%';
+      steps.forEach((s) => s.classList.add('is-lit'));
+    } else {
+      ScrollTrigger.create({
+        trigger: scheduleEl,
+        start: 'top 74%',
+        end: 'bottom 68%',
+        scrub: 0.28,
+        onUpdate: (self) => {
+          threadBeam.style.height = `${(self.progress * 100).toFixed(1)}%`;
+        },
+      });
+
+      steps.forEach((step) => {
+        // Reveal / light node once reached
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 82%',
+          onEnter: () => {
+            if (!step.classList.contains('is-lit')) {
+              step.classList.add('is-lit');
+              const dot = step.querySelector('.timeline-node-dot');
+              if (dot) {
+                const r = dot.getBoundingClientRect();
+                scene.spawnUiSparks(r.left + r.width * 0.5, r.top + r.height * 0.5, 10, 2.0);
+              }
+            }
+          },
+        });
+
+        // Scale up smoothly when in active focus band; return to normal scale when scrolled past
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 64%',
+          end: 'bottom 36%',
+          onEnter: () => step.classList.add('is-active'),
+          onLeave: () => step.classList.remove('is-active'),
+          onEnterBack: () => step.classList.add('is-active'),
+          onLeaveBack: () => step.classList.remove('is-active'),
+        });
+      });
+    }
+  }
+
+  // Scroll-Linked Depth Parallax + Damped Mouse Proximity for Static Floating Prop Artifacts
+  if (!reducedMotion) {
+    const depthSpeed: Record<string, number> = {
+      far: 0.18,
+      mid: 0.35,
+      near: 0.55,
+    };
+
+    document.querySelectorAll<HTMLElement>('.prop-artifact').forEach((propEl) => {
+      const depth = propEl.getAttribute('data-prop-depth') || 'mid';
+      const speed = depthSpeed[depth] ?? 0.35;
+      const shiftPx = Math.round(speed * 180);
+      const section = propEl.closest('section') || propEl.parentElement;
+
+      if (section && section.id !== 'hero') {
+        gsap.fromTo(
+          propEl,
+          { y: shiftPx * 0.45 },
+          {
+            y: -shiftPx * 0.55,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          }
+        );
+      }
+    });
+
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (!isTouch) {
+      const layers = Array.from(document.querySelectorAll<HTMLElement>('.prop-layer'));
+      let targetX = 0;
+      let targetY = 0;
+      let curX = 0;
+      let curY = 0;
+
+      window.addEventListener(
+        'mousemove',
+        (e) => {
+          targetX = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+          targetY = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+        },
+        { passive: true }
+      );
+
+      gsap.ticker.add(() => {
+        curX += (targetX - curX) * 0.06;
+        curY += (targetY - curY) * 0.06;
+        const tx = (-curX * 22).toFixed(2);
+        const ty = (-curY * 16).toFixed(2);
+        for (const layer of layers) {
+          layer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+        }
+      });
+    }
+  }
+}
+
+function bootstrap(): void {
+  mountLayout();
+
+  const canvas = document.getElementById('arcane-webgl') as HTMLCanvasElement | null;
+  if (!canvas) return;
+
+  let scene: ArcaneSceneController;
+  try {
+    scene = new ArcaneScene(canvas);
+  } catch {
+    canvas.style.display = 'none';
+    scene = {
+      setScrollProgress: () => {},
+      setPageScroll: () => {},
+      spawnUiSparks: () => {},
+    };
+  }
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let lenis: Lenis | null = null;
+  if (!reducedMotion) {
+    lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      lenis?.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  initUiInteractions(scene, lenis);
+  setupQuidditchFlight();
+  setupScrollChoreography(scene, lenis);
+
+  const heroTitle = document.getElementById('hero-title');
+  const heroSnowCanvas = document.getElementById('hero-title-snow-canvas') as HTMLCanvasElement | null;
+  if (heroTitle && heroSnowCanvas) {
+    new HeroSnowCap(heroTitle, heroSnowCanvas);
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      ScrollTrigger.refresh();
+    });
+  }
+}
+
+bootstrap();
