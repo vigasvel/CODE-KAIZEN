@@ -47,10 +47,14 @@ function setupQuidditchFlight(): void {
     return;
   }
 
-  let prevRx = -1;
-  let prevRy = -1;
-  let prevSx = -1;
-  let prevSy = -1;
+  let initialized = false;
+  let curRx = 0;
+  let curRy = 0;
+  let curBank = -4;
+  let curSx = 0;
+  let curSy = 0;
+  let curSnitchBank = 0;
+
   let vw = window.innerWidth;
   let vh = window.innerHeight;
   let isMobile = vw < 768;
@@ -63,50 +67,71 @@ function setupQuidditchFlight(): void {
     },
     { passive: true }
   );
-  const startMs = performance.now();
+
+  let lastMs = performance.now();
+  let elapsed = 0;
 
   gsap.ticker.add(() => {
-    if (document.hidden) return;
-    const t = (performance.now() - startMs) * 0.001;
-
-    // 1. Harry Broom-Rider: smooth wide glide with natural banking tilt & air-stream wave
-    // Source image faces right, so scaleX(1) when moving right, scaleX(-1) when sweeping left
-    const rPhase = t * 0.22;
-    const rx = vw * (0.5 + Math.sin(rPhase) * (isMobile ? 0.36 : 0.43)) - (isMobile ? 44 : 73);
-    const ry = vh * (0.56 + Math.sin(rPhase * 2.0 + 0.6) * 0.22 + Math.cos(rPhase * 0.7) * 0.06);
-
-    let bankAngle = -5;
-    let flipX = 1;
-    if (prevRx >= 0) {
-      const dx = rx - prevRx;
-      const dy = ry - prevRy;
-      flipX = dx >= 0 ? 1 : -1;
-      const climbTilt = Math.max(-14, Math.min(14, dy * 1.4));
-      bankAngle = (flipX === 1 ? climbTilt : -climbTilt) + Math.sin(t * 2.2) * 3.5;
+    if (document.hidden) {
+      lastMs = performance.now();
+      return;
     }
-    prevRx = rx;
-    prevRy = ry;
-    rider.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) scaleX(${flipX}) rotate(${bankAngle.toFixed(2)}deg)`;
 
-    // 2. Winged Golden Snitch: lively curved darting flight with smooth banking & depth scale
-    const sSurge = t * 0.48 + Math.sin(t * 1.25) * 0.55;
+    const now = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastMs) * 0.001));
+    lastMs = now;
+    elapsed += dt;
+
+    // Frame-rate-independent exponential smoothing factor
+    const smooth = 1 - Math.exp(-6.0 * dt);
+
+    // 1. Harry Broom-Rider: calm, continuous figure-8 glide with damped pitch (no frame-delta jitter)
+    const rPhase = elapsed * 0.19;
+    const halfRider = isMobile ? 44 : 73;
+    const targetRx = vw * (0.5 + Math.sin(rPhase) * (isMobile ? 0.34 : 0.42)) - halfRider;
+    const targetRy = vh * (0.54 + Math.sin(rPhase * 2.0 + 0.5) * 0.18);
+
+    const vxNorm = Math.cos(rPhase);
+    const vyNorm = Math.cos(rPhase * 2.0 + 0.5);
+    const flipX = vxNorm >= 0 ? 1 : -1;
+    const targetBank = Math.max(-11, Math.min(11, vyNorm * 10));
+
+    // 2. Winged Golden Snitch: lively curved darting flight with damped banking
+    const sSurge = elapsed * 0.48 + Math.sin(elapsed * 1.25) * 0.55;
     const halfSnitch = isMobile ? 37 : 60;
-    const sx =
-      vw * (0.5 + Math.cos(sSurge) * (isMobile ? 0.36 : 0.42) + Math.sin(t * 1.8) * 0.04) -
+    const targetSx =
+      vw * (0.5 + Math.cos(sSurge) * (isMobile ? 0.36 : 0.42) + Math.sin(elapsed * 1.8) * 0.04) -
       halfSnitch;
-    const sy =
-      vh * (0.34 + Math.sin(sSurge * 1.5 + 1.0) * 0.22 + Math.cos(t * 2.5) * 0.05);
+    const targetSy =
+      vh * (0.34 + Math.sin(sSurge * 1.5 + 1.0) * 0.22 + Math.cos(elapsed * 2.5) * 0.05);
 
-    let snitchBank = 0;
-    if (prevSx >= 0) {
-      const sdx = sx - prevSx;
-      const sdy = sy - prevSy;
-      snitchBank = Math.max(-18, Math.min(18, sdx * 1.1 + sdy * 0.6)) + Math.sin(t * 4.2) * 3.5;
+    if (!initialized) {
+      curRx = targetRx;
+      curRy = targetRy;
+      curBank = targetBank;
+      curSx = targetSx;
+      curSy = targetSy;
+      curSnitchBank = 0;
+      initialized = true;
+    } else {
+      curRx += (targetRx - curRx) * smooth;
+      curRy += (targetRy - curRy) * smooth;
+      curBank += (targetBank - curBank) * (1 - Math.exp(-4.5 * dt));
+
+      const sdx = (targetSx - curSx) / Math.max(1, vw * dt);
+      const sdy = (targetSy - curSy) / Math.max(1, vh * dt);
+      const targetSnitchBank =
+        Math.max(-16, Math.min(16, sdx * 6 + sdy * 4)) + Math.sin(elapsed * 3.8) * 2.5;
+      curSnitchBank += (targetSnitchBank - curSnitchBank) * smooth;
+
+      curSx += (targetSx - curSx) * smooth;
+      curSy += (targetSy - curSy) * smooth;
     }
-    prevSx = sx;
-    prevSy = sy;
-    const depthScale = 0.94 + Math.sin(t * 1.1) * 0.08;
-    snitch.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotate(${snitchBank.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
+
+    rider.style.transform = `translate3d(${curRx.toFixed(2)}px, ${curRy.toFixed(2)}px, 0) scaleX(${flipX}) rotate(${curBank.toFixed(2)}deg)`;
+
+    const depthScale = 0.94 + Math.sin(elapsed * 1.1) * 0.08;
+    snitch.style.transform = `translate3d(${curSx.toFixed(2)}px, ${curSy.toFixed(2)}px, 0) rotate(${curSnitchBank.toFixed(2)}deg) scale(${depthScale.toFixed(3)})`;
   });
 }
 

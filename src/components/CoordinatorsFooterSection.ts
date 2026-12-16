@@ -173,7 +173,6 @@ export function renderCoordinatorsFooterSection(): string {
       <span class="font-headline font-bold text-base md:text-lg text-on-surface tracking-[0.18em]">CODE KAIZEN</span>
       <ul class="editorial-bullets editorial-bullets-centered text-sm text-on-surface-container max-w-2xl">
         <li>Hosted by the Department of Computer Science and Engineering, KPR Institute of Engineering and Technology (KPRIET), Coimbatore, Tamil Nadu.</li>
-        <li>Organized by the student team behind TECHBYTE SUMMIT &#39;26 (700+ inter-college participants) and CODE VAULT (12-hour hackathon).</li>
       </ul>
       <span class="font-mono text-xs text-on-surface-muted/75 pt-1">
         Code Kaizen &bull; February 26, 2027 &bull; KPRIET, Coimbatore
