@@ -168,6 +168,93 @@ export function renderCoordinatorsFooterSection(): string {
       </div>
     </section>
 
+    <!-- Centered Official Event Channels Panel -->
+    <section id="channels" class="relative z-30 max-w-4xl mx-auto px-5 md:px-8 pb-12 md:pb-16 w-full">
+      <div
+        aria-label="Official Code Kaizen event channels"
+        class="editorial-panel spotlight-card w-full mx-auto p-5 md:p-6 flex flex-col gap-4 text-left"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-white/10 pb-3 text-center sm:text-left">
+          <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-spell-core">
+            OFFICIAL EVENT CHANNELS
+          </span>
+          <span class="font-mono text-[11px] text-on-surface-muted">
+            Updates, community announcements &amp; direct queries
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
+          <!-- Column 1: WhatsApp -->
+          <a
+            href="https://chat.whatsapp.com/G4COWicITwRDqUa9qr9th2"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group rounded-[3px] bg-black/50 border border-white/10 hover:border-primary/60 p-3.5 flex flex-col justify-between gap-2.5 min-w-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-spell-core">
+                ${ICONS.whatsapp('w-3.5 h-3.5')}
+                <span>WHATSAPP</span>
+              </span>
+              <span class="text-on-surface-muted group-hover:text-lumos-ice transition-colors">
+                ${ICONS.externalLink('w-3.5 h-3.5')}
+              </span>
+            </div>
+            <span class="font-body text-sm font-medium text-silver-light group-hover:text-white transition-colors">
+              Join Event Group
+            </span>
+          </a>
+
+          <!-- Column 2: Instagram -->
+          <a
+            href="https://www.instagram.com/algo15_codekaizen?gwpx=MTlzMm1tYWV2aHBoaw=="
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group rounded-[3px] bg-black/50 border border-white/10 hover:border-primary/60 p-3.5 flex flex-col justify-between gap-2.5 min-w-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-spell-core">
+                ${ICONS.instagram('w-3.5 h-3.5')}
+                <span>INSTAGRAM</span>
+              </span>
+              <span class="text-on-surface-muted group-hover:text-lumos-ice transition-colors">
+                ${ICONS.externalLink('w-3.5 h-3.5')}
+              </span>
+            </div>
+            <span class="font-body text-sm font-medium text-silver-light group-hover:text-white transition-colors">
+              Follow Event Updates
+            </span>
+          </a>
+
+          <!-- Column 3: Email + One-Click Copy -->
+          <div class="rounded-[3px] bg-black/50 border border-white/10 hover:border-primary/50 p-3.5 flex flex-col justify-between gap-2.5 min-w-0 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-spell-core">
+                ${ICONS.mail('w-3.5 h-3.5')}
+                <span>EMAIL</span>
+              </span>
+              <button
+                type="button"
+                data-copy-text="codekaizen@kpriet.ac.in"
+                class="copy-text-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-surface-container border border-white/12 text-on-surface-container hover:border-white/30 hover:text-white font-mono text-xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+                aria-label="Copy email address codekaizen@kpriet.ac.in"
+              >
+                <span class="copy-icon-default">${ICONS.copy('w-3 h-3')}</span>
+                <span class="copy-icon-done hidden text-spell-core">${ICONS.check('w-3 h-3')}</span>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <a
+              href="mailto:codekaizen@kpriet.ac.in"
+              class="tel-link items-center font-mono text-xs text-silver-light hover:text-white break-all transition-colors w-fit max-w-full"
+            >
+              codekaizen@kpriet.ac.in
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Minimal Organizer Footer -->
     <footer class="border-t border-white/10 relative z-30 max-w-6xl mx-auto px-5 md:px-8 py-10 text-center flex flex-col items-center gap-5">
       <div class="flex flex-col items-center gap-2">
