@@ -169,12 +169,75 @@ export function renderCoordinatorsFooterSection(): string {
     </section>
 
     <!-- Minimal Organizer Footer -->
-    <footer class="border-t border-white/10 relative z-30 max-w-6xl mx-auto px-5 md:px-8 py-9 text-center flex flex-col items-center gap-2.5">
-      <span class="font-headline font-bold text-base md:text-lg text-on-surface tracking-[0.18em]">CODE KAIZEN</span>
-      <ul class="editorial-bullets editorial-bullets-centered text-sm text-on-surface-container max-w-2xl">
-        <li>Hosted by the Department of Computer Science and Engineering, KPR Institute of Engineering and Technology (KPRIET), Coimbatore, Tamil Nadu.</li>
-      </ul>
-      <span class="font-mono text-xs text-on-surface-muted/75 pt-1">
+    <footer class="border-t border-white/10 relative z-30 max-w-6xl mx-auto px-5 md:px-8 py-10 text-center flex flex-col items-center gap-5">
+      <div class="flex flex-col items-center gap-2">
+        <span class="font-headline font-bold text-base md:text-lg text-on-surface tracking-[0.18em]">CODE KAIZEN</span>
+        <ul class="editorial-bullets editorial-bullets-centered text-sm text-on-surface-container max-w-2xl">
+          <li>Hosted by the Department of Computer Science and Engineering, KPR Institute of Engineering and Technology (KPRIET), Coimbatore, Tamil Nadu.</li>
+        </ul>
+      </div>
+
+      <!-- Centered Footer Contact Card -->
+      <div
+        aria-label="Official Code Kaizen contact channels"
+        class="editorial-panel spotlight-card w-full max-w-md mx-auto p-5 md:p-6 flex flex-col items-center gap-4 text-center"
+      >
+        <div class="flex flex-col items-center gap-1 border-b border-white/10 pb-3.5 w-full">
+          <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-spell-core">
+            OFFICIAL EVENT CHANNELS
+          </span>
+          <span class="font-mono text-[11px] text-on-surface-muted">
+            Announcements, community &amp; direct queries
+          </span>
+        </div>
+
+        <div class="flex items-center justify-center gap-3.5 flex-wrap w-full">
+          <a
+            href="https://chat.whatsapp.com/G4COWicITwRDqUa9qr9th2"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Join Code Kaizen WhatsApp group"
+            title="WhatsApp"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-[3px] bg-black/55 border border-white/12 text-silver-light hover:border-primary hover:bg-primary/15 hover:text-lumos-ice transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            ${ICONS.whatsapp('w-5 h-5')}
+          </a>
+
+          <a
+            href="https://www.instagram.com/algo15_codekaizen?gwpx=MTlzMm1tYWV2aHBoaw=="
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow Code Kaizen on Instagram"
+            title="Instagram"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-[3px] bg-black/55 border border-white/12 text-silver-light hover:border-primary hover:bg-primary/15 hover:text-lumos-ice transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            ${ICONS.instagram('w-5 h-5')}
+          </a>
+
+          <a
+            href="mailto:codekaizen@kpriet.ac.in"
+            aria-label="Email Code Kaizen at codekaizen@kpriet.ac.in"
+            title="codekaizen@kpriet.ac.in"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-[3px] bg-black/55 border border-white/12 text-silver-light hover:border-primary hover:bg-primary/15 hover:text-lumos-ice transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            ${ICONS.mail('w-5 h-5')}
+          </a>
+
+          <button
+            type="button"
+            data-copy-text="codekaizen@kpriet.ac.in"
+            aria-label="Copy email address codekaizen@kpriet.ac.in"
+            title="Copy codekaizen@kpriet.ac.in"
+            class="copy-text-btn inline-flex items-center justify-center w-11 h-11 rounded-[3px] bg-black/55 border border-white/12 text-on-surface-muted hover:border-primary hover:bg-primary/15 hover:text-lumos-ice transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <span class="copy-icon-default">${ICONS.copy('w-4 h-4')}</span>
+            <span class="copy-icon-done hidden text-spell-core">${ICONS.check('w-4 h-4')}</span>
+            <span class="copy-label sr-only">Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <span class="font-mono text-xs text-on-surface-muted/75">
         Code Kaizen &bull; February 26, 2027 &bull; KPRIET, Coimbatore
       </span>
     </footer>

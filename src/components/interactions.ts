@@ -123,12 +123,12 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
     });
   });
 
-  // 5. One-Click Copy Phone Button (Clipboard API + Hidden Textarea Fallback)
+  // 5. One-Click Copy Action (Coordinator Phones & Event Email)
   const copyTimers = new WeakMap<HTMLElement, number>();
-  document.querySelectorAll<HTMLButtonElement>('.copy-phone-btn').forEach((btn) => {
+  document.querySelectorAll<HTMLButtonElement>('.copy-phone-btn, .copy-text-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const phone = btn.getAttribute('data-copy-phone') || '';
-      const copied = await copyPhoneText(phone);
+      const value = btn.getAttribute('data-copy-text') || btn.getAttribute('data-copy-phone') || '';
+      const copied = await copyPhoneText(value);
 
       const defaultIcon = btn.querySelector('.copy-icon-default');
       const doneIcon = btn.querySelector('.copy-icon-done');

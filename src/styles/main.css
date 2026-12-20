@@ -564,7 +564,8 @@ html.lenis body {
   }
 }
 
-.copy-phone-btn.is-copied {
+.copy-phone-btn.is-copied,
+.copy-text-btn.is-copied {
   animation: copyRingPulse 500ms ease-out;
 }
 
