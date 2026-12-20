@@ -372,7 +372,7 @@ export function renderSectionProps(sectionId: SectionId): string {
         >
           <div class="prop-float ${starClass}">
             <img
-              src="./assets/props/${item.file}"
+              src="/assets/props/${item.file}"
               alt="${item.alt}"
               loading="lazy"
               decoding="async"
@@ -393,7 +393,7 @@ export function renderFlyingQuidditchLayer(): string {
     <div id="quidditch-flight-layer" class="pointer-events-none fixed inset-0 z-[17] overflow-hidden" aria-hidden="true">
       <div id="flying-broom-rider" class="flying-artifact flying-broom-rider">
         <img
-          src="./assets/props/harry-broom-rider.png"
+          src="/assets/props/harry-broom-rider.png"
           alt=""
           decoding="async"
           draggable="false"
@@ -403,21 +403,21 @@ export function renderFlyingQuidditchLayer(): string {
       <div id="flying-snitch" class="flying-artifact flying-snitch">
         <div class="snitch-rig">
           <img
-            src="./assets/props/snitch-wing-left.png"
+            src="/assets/props/snitch-wing-left.png"
             alt=""
             decoding="async"
             draggable="false"
             class="snitch-part snitch-wing-left select-none"
           />
           <img
-            src="./assets/props/snitch-wing-right.png"
+            src="/assets/props/snitch-wing-right.png"
             alt=""
             decoding="async"
             draggable="false"
             class="snitch-part snitch-wing-right select-none"
           />
           <img
-            src="./assets/props/snitch-body.png"
+            src="/assets/props/snitch-body.png"
             alt=""
             decoding="async"
             draggable="false"

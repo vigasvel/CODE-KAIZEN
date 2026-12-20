@@ -23,18 +23,23 @@ export function renderHeroSection(): string {
             From Prompt to Published: Vibe Coding Your Own Website. An AI-driven software development workshop-cum-competition with live vibe coding and a 1-hour build sprint.
           </p>
 
+          <div class="font-mono text-xs leading-relaxed text-silver-light/90 max-w-2xl flex flex-col gap-0.5">
+            <span>Friday, Feb 26, 2027 | 10:30 AM &ndash; 1:00 PM IST | Dept. of CSE, KPRIET, Coimbatore</span>
+            <span>INR 100 per participant | Bring your own laptop (mandatory) | Limited seats</span>
+          </div>
+
           <div class="flex flex-wrap items-center justify-center gap-3.5 pt-1.5">
             <a
               href="#register"
-              class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 px-7 py-3 text-on-primary font-body text-sm md:text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+              class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 min-h-[44px] px-7 py-3 text-on-primary font-body text-sm md:text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
             >
-              <span>Register Now</span>
+              <span>How to Register</span>
               ${ICONS.arrowRight('w-4 h-4')}
             </a>
 
             <a
               href="#format"
-              class="cta-magnetic editorial-panel inline-flex items-center justify-center gap-2 px-6 py-3 text-silver-light font-body text-sm md:text-base font-medium hover:text-white hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core transition-colors"
+              class="cta-magnetic editorial-panel inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 text-silver-light font-body text-sm md:text-base font-medium hover:text-white hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core transition-colors"
             >
               <span>View Details</span>
             </a>
@@ -48,7 +53,7 @@ export function renderHeroSection(): string {
       </div>
 
       <div id="scroll-prompt" class="relative z-30 flex flex-col items-center gap-2 pb-1">
-        <span class="font-mono text-[10px] uppercase text-silver-light/85 tracking-[0.24em]">
+        <span class="font-mono text-xs uppercase text-silver-light/85 tracking-[0.24em]">
           SCROLL TO CAST
         </span>
         <div class="relative w-px h-8 bg-white/20 overflow-hidden">

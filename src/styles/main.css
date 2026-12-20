@@ -36,6 +36,30 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* Skip-to-Content Accessibility Link */
+.skip-to-content {
+  position: fixed;
+  top: -120px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 3px;
+  background-color: #1558C9;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #93C5FD;
+  transition: top 140ms ease-out;
+}
+
+.skip-to-content:focus-visible {
+  top: 1rem;
+  outline: 2px solid #E0F2FE;
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
    CINEMA ATMOSPHERE OVERLAYS (READABILITY SCRIM + 2.5% FILM GRAIN)
    ========================================================================== */
@@ -311,7 +335,7 @@ html.lenis body {
 }
 
 .timeline-step .schedule-card {
-  opacity: 0.52;
+  opacity: 0.85;
   transform: scale(0.97) translateY(8px);
   transform-origin: center center;
   will-change: transform;
@@ -436,6 +460,17 @@ html.lenis body {
     background-color 360ms ease-out;
 }
 
+.pentagon-vertex-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pentagon-vertex:has(.pentagon-vertex-btn:focus-visible) {
+  outline: 2px solid #60A5FA;
+  outline-offset: 2px;
+}
+
 .pentagon-vertex:hover {
   opacity: 0.94;
   border-color: rgba(96, 165, 250, 0.45);
@@ -536,6 +571,13 @@ html.lenis body {
 .tel-link {
   position: relative;
   display: inline-flex;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .tel-link {
+    min-height: 44px;
+    align-items: center;
+  }
 }
 
 .tel-link::after {

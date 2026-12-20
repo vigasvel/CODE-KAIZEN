@@ -79,17 +79,20 @@ export function renderCriteriaRewardsSection(): string {
     const isActive = idx === 0;
     const bulletsHtml = item.bullets.map((b) => `<li>${b}</li>`).join('');
     return `
-      <button
-        type="button"
-        data-clock-index="${idx}"
-        aria-pressed="${isActive ? 'true' : 'false'}"
-        class="pentagon-vertex ${isActive ? 'is-active' : ''} editorial-panel text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+      <article
+        class="pentagon-vertex ${isActive ? 'is-active' : ''} editorial-panel text-left"
         style="left: ${item.xPct}%; top: ${item.yPct}%;"
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="pentagon-index font-mono text-[11px] font-semibold tracking-[0.14em] tabular-nums">
-            ${item.index}
-          </span>
+          <button
+            type="button"
+            data-clock-index="${idx}"
+            aria-pressed="${isActive ? 'true' : 'false'}"
+            class="pentagon-vertex-btn font-mono text-xs font-semibold tracking-[0.14em] tabular-nums text-left cursor-pointer focus-visible:outline-none"
+          >
+            <span class="pentagon-index">${item.index}</span>
+            <span class="sr-only"> &mdash; ${item.title}</span>
+          </button>
           <span class="pentagon-dot w-1.5 h-1.5 rounded-full" aria-hidden="true"></span>
         </div>
         <h3 class="font-title text-sm md:text-base font-semibold text-on-surface mt-1">
@@ -101,7 +104,7 @@ export function renderCriteriaRewardsSection(): string {
         <ul class="pentagon-bullets editorial-bullets text-xs text-on-surface-container mt-2">
           ${bulletsHtml}
         </ul>
-      </button>
+      </article>
     `;
   }).join('');
 
@@ -111,7 +114,7 @@ export function renderCriteriaRewardsSection(): string {
         type="button"
         data-clock-mobile-index="${idx}"
         aria-pressed="${idx === 0 ? 'true' : 'false'}"
-        class="pentagon-mobile-tab ${idx === 0 ? 'is-active' : ''} px-3 py-1.5 rounded-[3px] font-mono text-xs border transition-colors"
+        class="pentagon-mobile-tab ${idx === 0 ? 'is-active' : ''} min-h-[44px] px-3.5 py-2 rounded-[3px] font-mono text-xs border transition-colors"
       >
         ${item.index} &bull; ${item.title}
       </button>
@@ -123,7 +126,7 @@ export function renderCriteriaRewardsSection(): string {
       ${renderSectionProps('criteria')}
       <div class="relative z-20 max-w-6xl mx-auto px-5 md:px-8 flex flex-col gap-10">
         <div class="flex flex-col items-center text-center gap-3 max-w-3xl mx-auto">
-          <span class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.2em]">
+          <span class="font-mono text-xs uppercase text-on-surface-muted tracking-[0.2em]">
             EVALUATION &amp; RECOGNITION
           </span>
           <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.06em] text-balance">
@@ -133,6 +136,14 @@ export function renderCriteriaRewardsSection(): string {
             <li>Five equal evaluation dimensions arranged around the rotating wizarding clock dial.</li>
             <li>Select any vertex or watch the clock highlight each criterion in turn.</li>
           </ul>
+          <button
+            id="clock-autoplay-toggle"
+            type="button"
+            aria-pressed="false"
+            class="mt-1 inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-[3px] bg-surface-container/80 border border-white/12 text-silver-light hover:border-primary hover:text-lumos-ice font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            Pause Dial
+          </button>
         </div>
 
         <!-- Desktop Interactive Pentagonal Wizarding Clock Dial -->
@@ -186,19 +197,19 @@ export function renderCriteriaRewardsSection(): string {
 
               <!-- Extracted Harry Potter Wizarding Motifs Inside the Dial -->
               <img
-                src="./assets/props/deathly-hallows.png"
+                src="/assets/props/deathly-hallows.png"
                 alt=""
                 class="clock-motif-hallows absolute w-24 h-auto pointer-events-none select-none"
                 decoding="async"
               />
               <img
-                src="./assets/props/time-turner.png"
+                src="/assets/props/time-turner.png"
                 alt=""
                 class="clock-motif-timeturner absolute w-20 h-auto pointer-events-none select-none"
                 decoding="async"
               />
               <img
-                src="./assets/props/celestial-star.png"
+                src="/assets/props/celestial-star.png"
                 alt=""
                 class="clock-motif-star absolute w-6 h-auto pointer-events-none select-none"
                 decoding="async"
@@ -212,7 +223,7 @@ export function renderCriteriaRewardsSection(): string {
               <!-- Center Clock Hub Readout -->
               <div class="relative z-10 flex flex-col items-center justify-center w-20 h-20 rounded-full bg-surface/90 border border-spell-core/45 shadow-[0_0_24px_rgba(21,88,201,0.45)]">
                 <span id="pentagon-hub-index" class="font-mono text-sm font-semibold text-lumos-ice tabular-nums">01</span>
-                <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-spell-core">PILLAR</span>
+                <span class="font-mono text-xs uppercase tracking-[0.12em] text-spell-core">PILLAR</span>
               </div>
             </div>
           </div>
@@ -230,7 +241,7 @@ export function renderCriteriaRewardsSection(): string {
               <polygon points="120,24 211,90 176,198 64,198 29,90" fill="none" stroke="rgba(96, 165, 250, 0.35)" stroke-width="1.2" />
             </svg>
             <img
-              src="./assets/props/deathly-hallows.png"
+              src="/assets/props/deathly-hallows.png"
               alt=""
               class="clock-motif-hallows absolute w-16 h-auto pointer-events-none select-none"
               decoding="async"
@@ -250,7 +261,7 @@ export function renderCriteriaRewardsSection(): string {
           <article id="pentagon-mobile-card" class="editorial-panel-featured w-full p-5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between">
               <span id="pentagon-mobile-card-index" class="font-mono text-xs text-spell-core">01</span>
-              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-muted">ACTIVE CRITERION</span>
+              <span class="font-mono text-xs uppercase tracking-[0.14em] text-on-surface-muted">ACTIVE CRITERION</span>
             </div>
             <h3 id="pentagon-mobile-card-title" class="font-title text-lg font-semibold text-on-surface">
               ${CRITERIA_ITEMS[0].title}
@@ -265,7 +276,7 @@ export function renderCriteriaRewardsSection(): string {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch pt-2 perspective-stage">
           <article class="editorial-panel-featured spotlight-card tilt-3d-card p-6 md:p-8 h-full flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3">
-              <span class="font-mono text-[11px] uppercase text-spell-core tracking-[0.16em]">
+              <span class="font-mono text-xs uppercase text-spell-core tracking-[0.16em]">
                 TOP 3 WINNERS
               </span>
               <span class="text-spell-core" aria-hidden="true">
@@ -283,7 +294,7 @@ export function renderCriteriaRewardsSection(): string {
 
           <article class="editorial-panel spotlight-card tilt-3d-card p-6 md:p-8 h-full flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3">
-              <span class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.16em]">
+              <span class="font-mono text-xs uppercase text-on-surface-muted tracking-[0.16em]">
                 ALL PARTICIPANTS
               </span>
               <span class="text-on-surface-muted" aria-hidden="true">

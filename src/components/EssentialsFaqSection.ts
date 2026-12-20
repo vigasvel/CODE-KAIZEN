@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
     question: 'What hardware or setup do I need to bring?',
     bullets: [
       'Bringing your own laptop and charger is mandatory for all participants.',
-      'High-speed Wi-Fi and power supply are provided at KPRIET, Coimbatore.',
+      'Wi-Fi and power supply are provided at KPRIET, Coimbatore.',
     ],
     openByDefault: false,
   },
@@ -45,14 +45,16 @@ const FAQ_ITEMS = [
 ];
 
 export function renderEssentialsFaqSection(): string {
-  const faqMarkup = FAQ_ITEMS.map((item) => {
+  const faqMarkup = FAQ_ITEMS.map((item, idx) => {
     const bulletsHtml = item.bullets.map((b) => `<li>${b}</li>`).join('');
+    const panelId = `faq-panel-${idx}`;
     return `
       <div class="faq-item ${item.openByDefault ? 'is-open' : ''} editorial-panel overflow-hidden transition-colors duration-200">
         <button
           type="button"
-          class="faq-trigger w-full px-5 md:px-6 py-4 md:py-4.5 flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          class="faq-trigger w-full min-h-[44px] px-5 md:px-6 py-4 md:py-4.5 flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
           aria-expanded="${item.openByDefault ? 'true' : 'false'}"
+          aria-controls="${panelId}"
         >
           <span class="font-title text-base md:text-[17px] font-medium text-on-surface">
             ${item.question}
@@ -61,7 +63,7 @@ export function renderEssentialsFaqSection(): string {
             ${ICONS.plus('w-4 h-4')}
           </span>
         </button>
-        <div class="faq-panel">
+        <div id="${panelId}" class="faq-panel">
           <div class="faq-panel-inner">
             <div class="px-5 md:px-6 pb-4.5 pl-8 md:pl-9 relative">
               <div class="faq-accent-bar absolute left-5 md:left-6 top-0 bottom-4.5 w-0.5 bg-primary" aria-hidden="true"></div>
@@ -80,7 +82,7 @@ export function renderEssentialsFaqSection(): string {
       ${renderSectionProps('faq')}
       <div class="relative z-20 max-w-6xl mx-auto px-5 md:px-8 flex flex-col gap-10">
         <div class="flex flex-col items-center text-center gap-3 max-w-3xl mx-auto">
-          <span class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.2em]">
+          <span class="font-mono text-xs uppercase text-on-surface-muted tracking-[0.2em]">
             BEFORE YOU ARRIVE
           </span>
           <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.06em] text-balance">
@@ -95,7 +97,7 @@ export function renderEssentialsFaqSection(): string {
         <!-- 4-Column Essentials Strip -->
         <div class="editorial-panel spotlight-card w-full px-5 py-5 md:px-7 md:py-5.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x lg:divide-white/10">
           <div class="lg:pr-6 flex flex-col gap-1">
-            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
+            <span class="font-mono text-xs uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
               ${ICONS.laptop('w-3.5 h-3.5 text-spell-core')}
               <span>HARDWARE</span>
             </span>
@@ -105,7 +107,7 @@ export function renderEssentialsFaqSection(): string {
           </div>
 
           <div class="lg:px-6 flex flex-col gap-1">
-            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
+            <span class="font-mono text-xs uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
               ${ICONS.wifi('w-3.5 h-3.5 text-spell-core')}
               <span>INFRASTRUCTURE</span>
             </span>
@@ -115,7 +117,7 @@ export function renderEssentialsFaqSection(): string {
           </div>
 
           <div class="lg:px-6 flex flex-col gap-1">
-            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
+            <span class="font-mono text-xs uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
               ${ICONS.ticket('w-3.5 h-3.5 text-spell-core')}
               <span>ENTRY &amp; REFRESHMENTS</span>
             </span>
@@ -125,12 +127,12 @@ export function renderEssentialsFaqSection(): string {
           </div>
 
           <div class="lg:pl-6 flex flex-col gap-1">
-            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
+            <span class="font-mono text-xs uppercase tracking-[0.14em] text-on-surface-muted inline-flex items-center gap-1.5">
               ${ICONS.users('w-3.5 h-3.5 text-spell-core')}
               <span>MENTORSHIP</span>
             </span>
             <span class="font-body text-sm font-medium text-silver-light">
-              Direct 1-on-1 Resource Person Interaction
+              Direct personal interaction with the resource person
             </span>
           </div>
         </div>

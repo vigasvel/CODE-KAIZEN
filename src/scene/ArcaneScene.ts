@@ -56,6 +56,7 @@ export class ArcaneScene implements ArcaneSceneController {
 
   private isTabVisible = !document.hidden;
   private isHeroVisible = true;
+  private isContextLost = false;
   private heroObserver: IntersectionObserver | null = null;
 
   private heroScrollProgress = 0;
@@ -74,6 +75,7 @@ export class ArcaneScene implements ArcaneSceneController {
   private readonly onResizeBound = () => this.handleResize();
   private readonly onMouseMoveBound = (e: MouseEvent) => this.handleMouseMove(e);
   private readonly onVisibilityChangeBound = () => this.handleVisibilityChange();
+  private readonly onContextLostBound = (e: Event) => this.handleContextLost(e);
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -174,6 +176,7 @@ export class ArcaneScene implements ArcaneSceneController {
       window.addEventListener('mousemove', this.onMouseMoveBound, { passive: true });
     }
     document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
+    this.canvas.addEventListener('webglcontextlost', this.onContextLostBound, false);
 
     const heroEl = document.getElementById('hero');
     if (heroEl && typeof IntersectionObserver !== 'undefined') {
@@ -336,13 +339,21 @@ export class ArcaneScene implements ArcaneSceneController {
     return { flightT };
   }
 
+  private handleContextLost(e: Event): void {
+    e.preventDefault();
+    this.isContextLost = true;
+    cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
+    this.canvas.style.display = 'none';
+  }
+
   private handleVisibilityChange(): void {
     this.isTabVisible = !document.hidden;
     this.syncRenderLoopState();
   }
 
   private syncRenderLoopState(): void {
-    const shouldRun = this.isTabVisible && this.isHeroVisible;
+    const shouldRun = !this.isContextLost && this.isTabVisible && this.isHeroVisible;
     if (shouldRun && this.rafId === 0) {
       this.lastFrameTimeMs = performance.now();
       this.renderFrame();
@@ -353,7 +364,7 @@ export class ArcaneScene implements ArcaneSceneController {
   }
 
   private renderFrame = (): void => {
-    if (!this.isTabVisible || !this.isHeroVisible) {
+    if (this.isContextLost || !this.isTabVisible || !this.isHeroVisible) {
       this.rafId = 0;
       return;
     }
@@ -424,6 +435,7 @@ export class ArcaneScene implements ArcaneSceneController {
     window.removeEventListener('resize', this.onResizeBound);
     window.removeEventListener('mousemove', this.onMouseMoveBound);
     document.removeEventListener('visibilitychange', this.onVisibilityChangeBound);
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLostBound);
     this.heroObserver?.disconnect();
 
     this.castleBackdrop.dispose();

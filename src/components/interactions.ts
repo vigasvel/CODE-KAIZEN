@@ -125,6 +125,7 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
 
   // 5. One-Click Copy Action (Coordinator Phones & Event Email)
   const copyTimers = new WeakMap<HTMLElement, number>();
+  const copyLiveStatus = document.getElementById('copy-live-status');
   document.querySelectorAll<HTMLButtonElement>('.copy-phone-btn, .copy-text-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const value = btn.getAttribute('data-copy-text') || btn.getAttribute('data-copy-phone') || '';
@@ -138,6 +139,7 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
         defaultIcon?.classList.add('hidden');
         doneIcon?.classList.remove('hidden');
         if (labelEl) labelEl.textContent = 'Copied';
+        if (copyLiveStatus) copyLiveStatus.textContent = `Copied ${value} to clipboard`;
 
         btn.classList.remove('is-copied');
         void btn.offsetWidth; // restart ring pulse animation
@@ -149,6 +151,7 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
         defaultIcon?.classList.remove('hidden');
         doneIcon?.classList.add('hidden');
         if (labelEl) labelEl.textContent = 'Failed';
+        if (copyLiveStatus) copyLiveStatus.textContent = `Failed to copy ${value}`;
         btn.classList.remove('is-copied', 'border-spell-core', 'text-lumos-ice', 'bg-primary/20');
       }
 
@@ -169,11 +172,13 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
   const openRegBtn = document.getElementById('open-register-modal');
   const closeRegBtn = document.getElementById('close-register-modal');
   const regModal = document.getElementById('register-modal');
+  const pageShell = document.getElementById('page-shell') as (HTMLElement & { inert: boolean }) | null;
   let previousBodyOverflow = '';
 
   const closeModal = () => {
     if (!regModal || regModal.hasAttribute('hidden')) return;
     regModal.setAttribute('hidden', '');
+    if (pageShell) pageShell.inert = false;
     document.body.style.overflow = previousBodyOverflow;
     lenis?.start();
     openRegBtn?.focus();
@@ -184,6 +189,7 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
       previousBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       lenis?.stop();
+      if (pageShell) pageShell.inert = true;
       regModal.removeAttribute('hidden');
       const rect = openRegBtn.getBoundingClientRect();
       scene.spawnUiSparks(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 22, 3.2);
@@ -230,7 +236,8 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
   const clockStage = document.getElementById('pentagon-clock-stage');
   const clockHand = document.getElementById('pentagon-clock-hand');
   const hubIndex = document.getElementById('pentagon-hub-index');
-  const desktopVertices = Array.from(document.querySelectorAll<HTMLButtonElement>('.pentagon-vertex[data-clock-index]'));
+  const desktopVertices = Array.from(document.querySelectorAll<HTMLButtonElement>('.pentagon-vertex-btn[data-clock-index]'));
+  const autoplayToggle = document.getElementById('clock-autoplay-toggle');
 
   const mobileHand = document.getElementById('pentagon-mobile-hand');
   const mobileHubIndex = document.getElementById('pentagon-mobile-hub-index');
@@ -242,7 +249,13 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
   if (desktopVertices.length > 0 || mobileTabs.length > 0) {
     let activeIdx = 0;
     let continuousAngle = 0;
-    let isPaused = false;
+    let isHoverPaused = false;
+    let isFocusPaused = false;
+    let isTouchPaused = false;
+    let isManuallyPaused = false;
+
+    const isAutoplayPaused = () =>
+      isHoverPaused || isFocusPaused || isTouchPaused || isManuallyPaused;
 
     const selectCriterion = (nextIdx: number, emitSparks = false) => {
       const normalized = ((nextIdx % CRITERIA_ITEMS.length) + CRITERIA_ITEMS.length) % CRITERIA_ITEMS.length;
@@ -264,10 +277,11 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
 
       desktopVertices.forEach((btn, idx) => {
         const active = idx === normalized;
-        btn.classList.toggle('is-active', active);
+        const card = btn.closest('.pentagon-vertex');
+        card?.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         if (active && emitSparks) {
-          const r = btn.getBoundingClientRect();
+          const r = (card || btn).getBoundingClientRect();
           if (r.width > 0) {
             scene.spawnUiSparks(r.left + r.width * 0.5, r.top + r.height * 0.5, 10, 2.0);
           }
@@ -290,38 +304,67 @@ export function initUiInteractions(scene: ArcaneSceneController, lenis: Lenis | 
     desktopVertices.forEach((btn) => {
       const idx = Number(btn.getAttribute('data-clock-index') || '0');
       btn.addEventListener('click', () => selectCriterion(idx, true));
-      btn.addEventListener('mouseenter', () => {
-        isPaused = true;
+      const card = btn.closest('.pentagon-vertex');
+      card?.addEventListener('mouseenter', () => {
+        isHoverPaused = true;
         selectCriterion(idx, false);
       });
+    });
+
+    clockStage?.addEventListener('mouseleave', () => {
+      isHoverPaused = false;
+    });
+
+    clockStage?.addEventListener('focusin', (e) => {
+      isFocusPaused = true;
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLButtonElement>('.pentagon-vertex-btn[data-clock-index]');
+      if (btn) {
+        const idx = Number(btn.getAttribute('data-clock-index') || '0');
+        selectCriterion(idx, false);
+      }
+    });
+
+    clockStage?.addEventListener('focusout', (e) => {
+      const nextTarget = e.relatedTarget as Node | null;
+      if (!nextTarget || !clockStage.contains(nextTarget)) {
+        isFocusPaused = false;
+      }
     });
 
     let mobileResumeTimer: number | null = null;
     mobileTabs.forEach((btn) => {
       const idx = Number(btn.getAttribute('data-clock-mobile-index') || '0');
       btn.addEventListener('click', () => {
-        isPaused = true;
+        isTouchPaused = true;
         selectCriterion(idx, true);
         if (mobileResumeTimer !== null) {
           window.clearTimeout(mobileResumeTimer);
         }
         mobileResumeTimer = window.setTimeout(() => {
-          isPaused = false;
+          isTouchPaused = false;
           mobileResumeTimer = null;
         }, 6000);
       });
     });
 
-    clockStage?.addEventListener('mouseleave', () => {
-      isPaused = false;
-    });
+    if (autoplayToggle) {
+      autoplayToggle.addEventListener('click', () => {
+        isManuallyPaused = !isManuallyPaused;
+        autoplayToggle.setAttribute('aria-pressed', isManuallyPaused ? 'true' : 'false');
+        autoplayToggle.textContent = isManuallyPaused ? 'Resume Dial' : 'Pause Dial';
+      });
+      if (reducedMotion) {
+        autoplayToggle.hidden = true;
+      }
+    }
 
     if (!reducedMotion) {
       window.setInterval(() => {
-        if (!isPaused && !document.hidden) {
+        if (!isAutoplayPaused() && !document.hidden) {
           selectCriterion((activeIdx + 1) % CRITERIA_ITEMS.length, false);
         }
-      }, 3600);
+      }, 6000);
     }
   }
 }

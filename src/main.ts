@@ -13,6 +13,7 @@ import { renderEssentialsFaqSection } from './components/EssentialsFaqSection.ts
 import {
   renderCoordinatorsFooterSection,
   renderEventChannelsSection,
+  renderRegisterModal,
 } from './components/CoordinatorsFooterSection.ts';
 import { renderFlyingQuidditchLayer } from './components/PropArtifactsLayer.ts';
 import { HeroSnowCap } from './components/HeroSnowCap.ts';
@@ -26,9 +27,10 @@ function mountLayout(): void {
   if (!app) return;
 
   app.innerHTML = [
+    '<div id="page-shell">',
     renderNavbar(),
     renderFlyingQuidditchLayer(),
-    '<main class="overflow-x-clip">',
+    '<main id="main-content" class="overflow-x-clip">',
     renderHeroSection(),
     renderFormatScheduleSection(),
     renderCriteriaRewardsSection(),
@@ -36,6 +38,8 @@ function mountLayout(): void {
     renderEventChannelsSection(),
     renderCoordinatorsFooterSection(),
     '</main>',
+    '</div>',
+    renderRegisterModal(),
   ].join('\n');
 }
 
@@ -219,7 +223,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
 
   const scrim = document.querySelector<HTMLElement>('.readability-scrim');
 
-  // Tight, zero-dead-space pinned Hero -> Format & Schedule transition (end: "+=118%")
+  // Tight, zero-dead-space pinned Hero -> Format & Schedule transition (end: "+=70%")
   if (heroSection && !reducedMotion) {
     if (scrim) {
       scrim.style.opacity = '0.22';
@@ -235,7 +239,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
     ScrollTrigger.create({
       trigger: heroSection,
       start: 'top top',
-      end: '+=118%',
+      end: '+=70%',
       pin: true,
       pinSpacing: true,
       scrub: 0.38,
@@ -244,7 +248,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
         scene.setScrollProgress(p);
 
         if (scrim) {
-          const t = Math.max(0, Math.min(1, (p - 0.55) / 0.35));
+          const t = Math.max(0, Math.min(1, (p - 0.4) / 0.35));
           scrim.style.opacity = String(0.22 + 0.78 * t);
         }
 
@@ -260,7 +264,7 @@ function setupScrollChoreography(scene: ArcaneSceneController, lenis: Lenis | nu
         }
 
         if (revealContent) {
-          const unveil = Math.max(0, Math.min(1, (p - 0.76) / 0.22));
+          const unveil = Math.max(0, Math.min(1, (p - 0.45) / 0.35));
           const eased = 1 - Math.pow(1 - unveil, 3);
           revealContent.style.opacity = String(eased);
           revealContent.style.transform = `translate3d(0, ${((1 - eased) * 28).toFixed(1)}px, 0) scale(${(0.96 + eased * 0.04).toFixed(4)})`;
