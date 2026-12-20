@@ -103,76 +103,17 @@ function renderCoordinatorCard(coord: Coordinator): string {
   `;
 }
 
-export function renderCoordinatorsFooterSection(): string {
-  const facultyCards = FACULTY_COORDINATORS.map(renderCoordinatorCard).join('');
-  const studentCards = STUDENT_COORDINATORS.map(renderCoordinatorCard).join('');
-
+export function renderEventChannelsSection(): string {
   return `
-    <section id="contact" class="section-editorial relative z-30 w-full">
-      ${renderSectionProps('contact')}
-      <div class="relative z-20 max-w-6xl mx-auto px-5 md:px-8 flex flex-col gap-10">
-        <div class="flex flex-col items-center text-center gap-3 max-w-3xl mx-auto">
-          <span class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.2em]">
-            POINT OF CONTACT
-          </span>
-          <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.06em] text-balance">
-            EVENT COORDINATORS
-          </h2>
-          <ul class="editorial-bullets editorial-bullets-centered text-sm md:text-base text-on-surface-muted">
-            <li>Department of Computer Science and Engineering, KPRIET, Coimbatore</li>
-          </ul>
-        </div>
-
-        <!-- Faculty Coordinators -->
-        <div class="flex flex-col gap-3.5 max-w-4xl mx-auto w-full perspective-stage">
-          <h3 class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.18em] text-center">
-            FACULTY COORDINATORS
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-            ${facultyCards}
-          </div>
-        </div>
-
-        <!-- Student Coordinators -->
-        <div class="flex flex-col gap-3.5 max-w-4xl mx-auto w-full pt-1 perspective-stage">
-          <h3 class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.18em] text-center">
-            STUDENT COORDINATORS
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-            ${studentCards}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing Registration Band -->
-    <section id="register" class="section-editorial relative z-30 max-w-4xl mx-auto px-5 md:px-8 text-center flex flex-col items-center">
-      <div class="editorial-panel spotlight-card w-full px-6 py-10 md:px-12 md:py-12 flex flex-col items-center gap-4">
-        <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.05em] text-balance">
-          READY TO VIBE CODE YOUR OWN WEBSITE?
-        </h2>
-        <ul class="editorial-bullets editorial-bullets-centered font-mono text-xs md:text-sm text-on-surface-muted">
-          <li>Friday, February 26, 2027 &bull; 10:30 AM &ndash; 1:00 PM IST</li>
-          <li>KPRIET, Coimbatore &bull; INR 100 / Person &bull; Limited Seats</li>
-        </ul>
-        <div class="pt-2">
-          <button
-            id="open-register-modal"
-            type="button"
-            class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-on-primary font-body text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
-          >
-            <span>Register Now &mdash; Limited Seats</span>
-            ${ICONS.arrowRight('w-4 h-4')}
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Centered Official Event Channels Panel -->
-    <section id="channels" class="relative z-30 max-w-4xl mx-auto px-5 md:px-8 pb-12 md:pb-16 w-full">
+    <!-- Standalone Mid-Page Official Event Channels Panel -->
+    <section
+      id="channels"
+      class="relative z-30 max-w-6xl px-5 md:px-8 w-full"
+      style="margin-block: 5rem 6rem; margin-inline: auto;"
+    >
       <div
         aria-label="Official Code Kaizen event channels"
-        class="editorial-panel spotlight-card w-full mx-auto p-5 md:p-6 flex flex-col gap-4 text-left"
+        class="editorial-panel spotlight-card w-full max-w-4xl mx-auto p-5 md:p-6 flex flex-col gap-4 text-left"
       >
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-white/10 pb-3 text-center sm:text-left">
           <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-spell-core">
@@ -251,6 +192,73 @@ export function renderCoordinatorsFooterSection(): string {
               codekaizen@kpriet.ac.in
             </a>
           </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+export function renderCoordinatorsFooterSection(): string {
+  const facultyCards = FACULTY_COORDINATORS.map(renderCoordinatorCard).join('');
+  const studentCards = STUDENT_COORDINATORS.map(renderCoordinatorCard).join('');
+
+  return `
+    <section id="contact" class="section-editorial relative z-30 w-full">
+      ${renderSectionProps('contact')}
+      <div class="relative z-20 max-w-6xl mx-auto px-5 md:px-8 flex flex-col gap-10">
+        <div class="flex flex-col items-center text-center gap-3 max-w-3xl mx-auto">
+          <span class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.2em]">
+            POINT OF CONTACT
+          </span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.06em] text-balance">
+            EVENT COORDINATORS
+          </h2>
+          <ul class="editorial-bullets editorial-bullets-centered text-sm md:text-base text-on-surface-muted">
+            <li>Department of Computer Science and Engineering, KPRIET, Coimbatore</li>
+          </ul>
+        </div>
+
+        <!-- Faculty Coordinators -->
+        <div class="flex flex-col gap-3.5 max-w-4xl mx-auto w-full perspective-stage">
+          <h3 class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.18em] text-center">
+            FACULTY COORDINATORS
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+            ${facultyCards}
+          </div>
+        </div>
+
+        <!-- Student Coordinators -->
+        <div class="flex flex-col gap-3.5 max-w-4xl mx-auto w-full pt-1 perspective-stage">
+          <h3 class="font-mono text-[11px] uppercase text-on-surface-muted tracking-[0.18em] text-center">
+            STUDENT COORDINATORS
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+            ${studentCards}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing Registration Band -->
+    <section id="register" class="section-editorial relative z-30 max-w-4xl mx-auto px-5 md:px-8 text-center flex flex-col items-center">
+      <div class="editorial-panel spotlight-card w-full px-6 py-10 md:px-12 md:py-12 flex flex-col items-center gap-4">
+        <h2 class="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-on-surface tracking-[0.05em] text-balance">
+          READY TO VIBE CODE YOUR OWN WEBSITE?
+        </h2>
+        <ul class="editorial-bullets editorial-bullets-centered font-mono text-xs md:text-sm text-on-surface-muted">
+          <li>Friday, February 26, 2027 &bull; 10:30 AM &ndash; 1:00 PM IST</li>
+          <li>KPRIET, Coimbatore &bull; INR 100 / Person &bull; Limited Seats</li>
+        </ul>
+        <div class="pt-2">
+          <button
+            id="open-register-modal"
+            type="button"
+            class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 px-8 py-3.5 text-on-primary font-body text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <span>Register Now &mdash; Limited Seats</span>
+            ${ICONS.arrowRight('w-4 h-4')}
+          </button>
         </div>
       </div>
     </section>

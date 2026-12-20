@@ -10,7 +10,10 @@ import { renderHeroSection } from './components/HeroSection.ts';
 import { renderFormatScheduleSection } from './components/FormatScheduleSection.ts';
 import { renderCriteriaRewardsSection } from './components/CriteriaRewardsSection.ts';
 import { renderEssentialsFaqSection } from './components/EssentialsFaqSection.ts';
-import { renderCoordinatorsFooterSection } from './components/CoordinatorsFooterSection.ts';
+import {
+  renderCoordinatorsFooterSection,
+  renderEventChannelsSection,
+} from './components/CoordinatorsFooterSection.ts';
 import { renderFlyingQuidditchLayer } from './components/PropArtifactsLayer.ts';
 import { HeroSnowCap } from './components/HeroSnowCap.ts';
 import { initUiInteractions } from './components/interactions.ts';
@@ -30,6 +33,7 @@ function mountLayout(): void {
     renderFormatScheduleSection(),
     renderCriteriaRewardsSection(),
     renderEssentialsFaqSection(),
+    renderEventChannelsSection(),
     renderCoordinatorsFooterSection(),
     '</main>',
   ].join('\n');
