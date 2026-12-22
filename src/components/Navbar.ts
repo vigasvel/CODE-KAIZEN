@@ -4,8 +4,16 @@ export function renderNavbar(): string {
   return `
     <header class="fixed top-3 md:top-4 inset-x-0 z-50 px-4">
       <div id="main-navbar" class="navbar-editorial max-w-6xl mx-auto px-4 md:px-6 h-13 flex items-center justify-between gap-3">
-        <a href="#hero" class="shrink-0 font-headline text-base md:text-lg font-bold text-on-surface tracking-[0.16em] hover:text-lumos-ice transition-colors">
-          CODE KAIZEN
+        <a href="#hero" class="shrink-0 inline-flex items-center gap-2.5 font-headline text-sm sm:text-base md:text-lg font-bold text-on-surface tracking-[0.14em] hover:text-lumos-ice transition-colors">
+          <img
+            src="/code-kaizen-logo.jpg"
+            alt="Code Kaizen"
+            width="36"
+            height="36"
+            decoding="async"
+            class="h-9 w-9 rounded object-contain shrink-0 border border-white/10"
+          />
+          <span>CODE KAIZEN</span>
         </a>
 
         <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
