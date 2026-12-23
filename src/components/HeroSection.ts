@@ -1,5 +1,6 @@
 import { ICONS } from './icons.ts';
 import { renderSectionProps } from './PropArtifactsLayer.ts';
+import { UNSTOP_REGISTRATION_URL } from '../config/event.ts';
 
 export function renderHeroSection(): string {
   return `
@@ -30,11 +31,13 @@ export function renderHeroSection(): string {
 
           <div class="flex flex-wrap items-center justify-center gap-3.5 pt-1.5">
             <a
-              href="#register"
+              href="${UNSTOP_REGISTRATION_URL}"
+              target="_blank"
+              rel="noopener noreferrer"
               class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 min-h-[44px] px-7 py-3 text-on-primary font-body text-sm md:text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
             >
-              <span>How to Register</span>
-              ${ICONS.arrowRight('w-4 h-4')}
+              <span>Register on Unstop</span>
+              ${ICONS.externalLink('w-4 h-4')}
             </a>
 
             <a

@@ -1,5 +1,9 @@
 import { ICONS } from './icons.ts';
 import { renderSectionProps } from './PropArtifactsLayer.ts';
+import {
+  REGISTRATION_DEADLINE_LABEL,
+  UNSTOP_REGISTRATION_URL,
+} from '../config/event.ts';
 
 interface Coordinator {
   name: string;
@@ -248,16 +252,26 @@ export function renderCoordinatorsFooterSection(): string {
         </h2>
         <ul class="editorial-bullets editorial-bullets-centered font-mono text-xs md:text-sm text-on-surface-muted">
           <li>Friday, February 26, 2027 &bull; 10:30 AM &ndash; 1:00 PM IST</li>
-          <li>KPRIET, Coimbatore &bull; INR 100 / Person &bull; Limited Seats</li>
+          <li>KPRIET, Coimbatore &bull; INR 100 / Person &bull; Bring Your Own Laptop (Mandatory)</li>
+          <li>Registration Deadline: ${REGISTRATION_DEADLINE_LABEL} &bull; Limited Seats</li>
         </ul>
-        <div class="pt-2">
+        <div class="pt-2 flex flex-wrap items-center justify-center gap-3.5">
+          <a
+            href="${UNSTOP_REGISTRATION_URL}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 min-h-[44px] px-8 py-3.5 text-on-primary font-body text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+          >
+            <span>Register on Unstop &mdash; INR 100</span>
+            ${ICONS.externalLink('w-4 h-4')}
+          </a>
+
           <button
             id="open-register-modal"
             type="button"
-            class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-2.5 min-h-[44px] px-8 py-3.5 text-on-primary font-body text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+            class="cta-magnetic editorial-panel inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3.5 text-silver-light font-body text-sm md:text-base font-medium hover:text-white hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core transition-colors"
           >
-            <span>How to Register</span>
-            ${ICONS.arrowRight('w-4 h-4')}
+            <span>Entry &amp; Coordinator Details</span>
           </button>
         </div>
       </div>
@@ -332,9 +346,20 @@ export function renderCoordinatorsFooterSection(): string {
         </div>
       </div>
 
-      <span class="font-mono text-xs text-on-surface-muted/75">
-        Code Kaizen &bull; February 26, 2027 &bull; KPRIET, Coimbatore
-      </span>
+      <div class="flex flex-col items-center gap-1">
+        <a
+          href="${UNSTOP_REGISTRATION_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[3px] border border-primary/45 bg-primary/15 text-lumos-ice hover:bg-primary/25 hover:border-primary font-mono text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+        >
+          <span>Register on Unstop</span>
+          ${ICONS.externalLink('w-3.5 h-3.5')}
+        </a>
+        <span class="font-mono text-xs text-on-surface-muted/75">
+          Code Kaizen &bull; February 26, 2027 &bull; KPRIET, Coimbatore
+        </span>
+      </div>
       <span id="copy-live-status" class="sr-only" aria-live="polite"></span>
     </footer>
   `;
@@ -374,20 +399,31 @@ export function renderRegisterModal(): string {
           <li><span class="text-spell-core">DATE:</span> Friday, February 26, 2027 (10:30 AM &ndash; 1:00 PM IST)</li>
           <li><span class="text-spell-core">VENUE:</span> KPRIET, Coimbatore</li>
           <li><span class="text-spell-core">ENTRY:</span> INR 100 / Person (Individual &bull; Refreshments Included)</li>
+          <li><span class="text-spell-core">DEADLINE:</span> ${REGISTRATION_DEADLINE_LABEL}</li>
           <li><span class="text-spell-core">MANDATORY:</span> Bring Your Own Laptop &amp; Charger</li>
         </ul>
 
         <ul class="editorial-bullets text-sm text-on-surface-container leading-relaxed">
           <li>Seats are limited and assigned on an individual basis.</li>
-          <li>Join the official WhatsApp group or contact our student coordinators directly below to confirm your registration slot.</li>
+          <li>Complete your registration on Unstop, and reach out via WhatsApp or our student coordinators below for queries.</li>
         </ul>
 
         <div class="flex flex-col gap-3">
           <a
-            href="https://chat.whatsapp.com/G4COWicITwRDqUa9qr9th2"
+            href="${UNSTOP_REGISTRATION_URL}"
             target="_blank"
             rel="noopener noreferrer"
             class="cta-cobalt inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[3px] text-on-primary font-mono text-xs font-semibold"
+          >
+            <span>Register on Unstop</span>
+            ${ICONS.externalLink('w-3.5 h-3.5')}
+          </a>
+
+          <a
+            href="https://chat.whatsapp.com/G4COWicITwRDqUa9qr9th2"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[3px] bg-surface-container text-silver-light font-mono text-xs font-medium border border-white/15 hover:border-primary/60 hover:text-white transition-colors"
           >
             ${ICONS.whatsapp('w-4 h-4')}
             <span>Join Official WhatsApp Group</span>

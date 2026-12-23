@@ -1,4 +1,5 @@
 import { ICONS } from './icons.ts';
+import { UNSTOP_REGISTRATION_URL } from '../config/event.ts';
 
 export function renderNavbar(): string {
   return `
@@ -26,10 +27,13 @@ export function renderNavbar(): string {
 
         <div class="shrink-0 flex items-center gap-2.5">
           <a
-            href="#register"
-            class="cta-magnetic cta-cobalt inline-flex items-center justify-center min-h-[44px] md:min-h-0 md:h-8 px-4 md:px-5 text-on-primary font-body text-xs md:text-sm font-semibold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
+            href="${UNSTOP_REGISTRATION_URL}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cta-magnetic cta-cobalt inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-8 px-3.5 md:px-5 text-on-primary font-body text-xs md:text-sm font-semibold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spell-core"
           >
-            <span>How to Register</span>
+            <span>Register<span class="hidden sm:inline"> on Unstop</span></span>
+            ${ICONS.externalLink('w-3.5 h-3.5')}
           </a>
 
           <button
