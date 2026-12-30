@@ -437,7 +437,11 @@ function bootstrap(): void {
   const heroTitle = document.getElementById('hero-title');
   const heroSnowCanvas = document.getElementById('hero-title-snow-canvas') as HTMLCanvasElement | null;
   if (heroTitle && heroSnowCanvas) {
-    new HeroSnowCap(heroTitle, heroSnowCanvas);
+    try {
+      new HeroSnowCap(heroTitle, heroSnowCanvas);
+    } catch {
+      heroSnowCanvas.style.display = 'none';
+    }
   }
 
   if (document.fonts && document.fonts.ready) {
